@@ -109,7 +109,13 @@ class StickerLook private constructor(
             val shape = edits.shapePath(side.toFloat())
             if (shape != null) maskCanvas.drawPath(shape, opaque) else maskCanvas.drawColor(Color.BLACK)
             maskCanvas.restore()
-            if (subject != null) maskCanvas.drawBitmap(subject, null, media, KEEP_INSIDE)
+            if (subject != null) {
+                // On the phone an alpha-only picture drawn this way left the mask untouched:
+                // the same alpha in a full colour picture does cut it.
+                val cut = withColour(subject)
+                maskCanvas.drawBitmap(cut, null, media, KEEP_INSIDE)
+                cut.recycle()
+            }
 
             // With a border the content shrinks a little, so the border stays inside the sticker.
             val scale = contentScale(edits, side)
@@ -120,6 +126,14 @@ class StickerLook private constructor(
                 }
             }
             return StickerLook(side, mask, scale, border, overlay)
+        }
+
+        /** [alpha], an alpha-only picture, as a full colour picture with the same alpha. */
+        private fun withColour(alpha: Bitmap): Bitmap {
+            val pixels = IntArray(alpha.width * alpha.height)
+            // Read back from an alpha-only picture, each pixel is black with its alpha.
+            alpha.getPixels(pixels, 0, alpha.width, 0, 0, alpha.width, alpha.height)
+            return Bitmap.createBitmap(pixels, alpha.width, alpha.height, Bitmap.Config.ARGB_8888)
         }
 
         /** The outline of what shows, grown by [width] pixels all round, in [color]. */
