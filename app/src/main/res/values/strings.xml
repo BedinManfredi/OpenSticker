@@ -64,6 +64,8 @@
     <string name="new_sticker_failed">I can\'t use this file. Try another video or picture.</string>
     <string name="preview_framing_cut">What falls outside the square is cut.</string>
     <string name="preview_framing_reset">Reset</string>
+    <string name="edit_reset_title">Reset the sticker?</string>
+    <string name="edit_reset_text">Shape, border, text and cut-out go away, and the picture goes back to the middle. You can\'t undo this.</string>
     <string name="edit_tool_shape">Shape</string>
     <string name="edit_tool_draw">By hand</string>
     <string name="edit_tool_subject">Subject</string>

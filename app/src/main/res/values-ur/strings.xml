@@ -56,6 +56,8 @@
     <string name="new_sticker_failed">یہ فائل استعمال نہیں ہو سکتی۔ کوئی اور ویڈیو یا تصویر آزمائیں۔</string>
     <string name="preview_framing_cut">مربع سے باہر جو ہے وہ کٹ جاتا ہے۔</string>
     <string name="preview_framing_reset">ری سیٹ کریں</string>
+    <string name="edit_reset_title">اسٹیکر ری سیٹ کریں؟</string>
+    <string name="edit_reset_text">شکل، کنارہ، تحریر اور کٹ آؤٹ ہٹ جائیں گے، اور تصویر واپس بیچ میں آ جائے گی۔ اسے واپس نہیں کیا جا سکتا۔</string>
     <string name="edit_tool_shape">شکل</string>
     <string name="edit_tool_draw">ہاتھ سے</string>
     <string name="edit_tool_subject">عنصر</string>

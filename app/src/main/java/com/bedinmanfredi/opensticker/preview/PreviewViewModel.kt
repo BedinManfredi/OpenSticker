@@ -193,6 +193,9 @@ class PreviewViewModel(application: Application, savedStateHandle: SavedStateHan
     @Volatile
     private var subjectMask: Bitmap? = null
 
+    /** The subject as found, before any touch up: what [resetEdits] goes back to. */
+    private var foundMask: Bitmap? = null
+
     /**
      * The edits as they were before each change, to take changes back one by one ([undo]) and
      * put them again ([redo]). A mask in a step is never changed again: a new stroke on the
@@ -352,6 +355,21 @@ class PreviewViewModel(application: Application, savedStateHandle: SavedStateHan
             it.copy(framing = framing.clamped(it.mediaAspect))
         }
         refreshLook()
+    }
+
+    /** Puts the sticker back as it was at the start: no edits, the picture in the middle. */
+    fun resetEdits() {
+        if (_uiState.value.busy) return
+        undoSteps.clear()
+        redoSteps.clear()
+        lastStepKey = null
+        subjectWanted = false
+        _uiState.update { it.copy(edits = StickerEdits(), framing = Framing()) }
+        updateSteps()
+        viewModelScope.launch(drawing) {
+            subjectMask = foundMask
+            refreshLook()
+        }
     }
 
     fun resetFraming() {
@@ -618,7 +636,10 @@ class PreviewViewModel(application: Application, savedStateHandle: SavedStateHan
                 if (mask == null) {
                     SubjectSearch.NOTHING
                 } else {
-                    withContext(drawing) { subjectMask = mask }
+                    withContext(drawing) {
+                        subjectMask = mask
+                        foundMask = mask
+                    }
                     SubjectSearch.FOUND
                 }
             } catch (e: CancellationException) {

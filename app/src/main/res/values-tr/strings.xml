@@ -56,6 +56,8 @@
     <string name="new_sticker_failed">Bu dosyayı kullanamıyorum. Başka bir video ya da fotoğraf dene.</string>
     <string name="preview_framing_cut">Karenin dışında kalan kesilir.</string>
     <string name="preview_framing_reset">Sıfırla</string>
+    <string name="edit_reset_title">Çıkartma sıfırlansın mı?</string>
+    <string name="edit_reset_text">Şekil, kenarlık, yazı ve kesim kaldırılır, resim ortaya döner. Bu geri alınamaz.</string>
     <string name="edit_tool_shape">Şekil</string>
     <string name="edit_tool_draw">Elle</string>
     <string name="edit_tool_subject">Nesne</string>

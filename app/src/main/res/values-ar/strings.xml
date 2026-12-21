@@ -56,6 +56,8 @@
     <string name="new_sticker_failed">لا أستطيع استخدام هذا الملف. جرّب فيديو أو صورة أخرى.</string>
     <string name="preview_framing_cut">ما يخرج عن المربع يُقص.</string>
     <string name="preview_framing_reset">إعادة الضبط</string>
+    <string name="edit_reset_title">إعادة ضبط الملصق؟</string>
+    <string name="edit_reset_text">سيُزال الشكل والإطار والنص والقص، وتعود الصورة إلى المنتصف. لا يمكن التراجع عن ذلك.</string>
     <string name="edit_tool_shape">الشكل</string>
     <string name="edit_tool_draw">باليد</string>
     <string name="edit_tool_subject">العنصر</string>

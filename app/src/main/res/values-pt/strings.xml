@@ -56,6 +56,8 @@
     <string name="new_sticker_failed">Não consigo usar este arquivo. Tente outro vídeo ou outra foto.</string>
     <string name="preview_framing_cut">O que fica fora do quadrado é cortado.</string>
     <string name="preview_framing_reset">Redefinir</string>
+    <string name="edit_reset_title">Redefinir a figurinha?</string>
+    <string name="edit_reset_text">A forma, a borda, o texto e o recorte saem, e a imagem volta para o centro. Não dá para desfazer.</string>
     <string name="edit_tool_shape">Forma</string>
     <string name="edit_tool_draw">À mão</string>
     <string name="edit_tool_subject">Recorte</string>

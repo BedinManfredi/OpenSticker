@@ -56,6 +56,8 @@
     <string name="new_sticker_failed">यह फ़ाइल इस्तेमाल नहीं हो सकती। कोई दूसरा वीडियो या फ़ोटो आज़माएं।</string>
     <string name="preview_framing_cut">चौकोर के बाहर जो है, वह कट जाता है।</string>
     <string name="preview_framing_reset">रीसेट करें</string>
+    <string name="edit_reset_title">स्टिकर रीसेट करें?</string>
+    <string name="edit_reset_text">आकार, किनारा, लिखावट और कटआउट हट जाएँगे, और तस्वीर बीच में लौट आएगी। इसे वापस नहीं किया जा सकता।</string>
     <string name="edit_tool_shape">आकार</string>
     <string name="edit_tool_draw">हाथ से</string>
     <string name="edit_tool_subject">विषय</string>

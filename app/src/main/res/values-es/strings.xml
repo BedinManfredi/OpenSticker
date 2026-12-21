@@ -56,6 +56,8 @@
     <string name="new_sticker_failed">No puedo usar este archivo. Prueba con otro vídeo u otra foto.</string>
     <string name="preview_framing_cut">Lo que queda fuera del cuadrado se corta.</string>
     <string name="preview_framing_reset">Restablecer</string>
+    <string name="edit_reset_title">¿Restablecer el sticker?</string>
+    <string name="edit_reset_text">Se quitan la forma, el borde, el texto y el recorte, y la imagen vuelve al centro. No se puede deshacer.</string>
     <string name="edit_tool_shape">Forma</string>
     <string name="edit_tool_draw">A mano</string>
     <string name="edit_tool_subject">Sujeto</string>

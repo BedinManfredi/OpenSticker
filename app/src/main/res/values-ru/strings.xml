@@ -56,6 +56,8 @@
     <string name="new_sticker_failed">Не могу использовать этот файл. Попробуй другое видео или фото.</string>
     <string name="preview_framing_cut">Всё, что за квадратом, обрезается.</string>
     <string name="preview_framing_reset">Сбросить</string>
+    <string name="edit_reset_title">Сбросить стикер?</string>
+    <string name="edit_reset_text">Форма, обводка, надпись и вырезка исчезнут, а картинка вернётся в центр. Отменить нельзя.</string>
     <string name="edit_tool_shape">Форма</string>
     <string name="edit_tool_draw">Вручную</string>
     <string name="edit_tool_subject">Объект</string>

@@ -56,6 +56,8 @@
     <string name="new_sticker_failed">Diese Datei kann ich nicht nutzen. Versuch ein anderes Video oder Foto.</string>
     <string name="preview_framing_cut">Was außerhalb des Quadrats liegt, wird abgeschnitten.</string>
     <string name="preview_framing_reset">Zurücksetzen</string>
+    <string name="edit_reset_title">Sticker zurücksetzen?</string>
+    <string name="edit_reset_text">Form, Rand, Text und Ausschnitt verschwinden, und das Bild kommt zurück in die Mitte. Das lässt sich nicht rückgängig machen.</string>
     <string name="edit_tool_shape">Form</string>
     <string name="edit_tool_draw">Von Hand</string>
     <string name="edit_tool_subject">Motiv</string>

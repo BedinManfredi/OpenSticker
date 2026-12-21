@@ -56,6 +56,8 @@
     <string name="new_sticker_failed">Je ne peux pas utiliser ce fichier. Essaie une autre vidéo ou photo.</string>
     <string name="preview_framing_cut">Ce qui dépasse du carré est coupé.</string>
     <string name="preview_framing_reset">Réinitialiser</string>
+    <string name="edit_reset_title">Réinitialiser le sticker ?</string>
+    <string name="edit_reset_text">La forme, le contour, le texte et le détourage disparaissent, et l\'image revient au centre. Impossible d\'annuler.</string>
     <string name="edit_tool_shape">Forme</string>
     <string name="edit_tool_draw">À main</string>
     <string name="edit_tool_subject">Sujet</string>

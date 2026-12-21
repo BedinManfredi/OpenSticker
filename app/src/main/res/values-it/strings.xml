@@ -58,6 +58,8 @@
     <string name="new_sticker_failed">Non riesco a usare questo file. Prova con un altro video o un\'altra foto.</string>
     <string name="preview_framing_cut">Quello che esce dal riquadro viene tagliato.</string>
     <string name="preview_framing_reset">Ripristina</string>
+    <string name="edit_reset_title">Ripristinare lo sticker?</string>
+    <string name="edit_reset_text">Tolgo forma, contorno, scritta e soggetto, e rimetto l\'immagine al centro. Non si può annullare.</string>
     <string name="edit_tool_shape">Forma</string>
     <string name="edit_tool_draw">A mano</string>
     <string name="edit_tool_subject">Soggetto</string>

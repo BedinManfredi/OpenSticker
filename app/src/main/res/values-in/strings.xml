@@ -56,6 +56,8 @@
     <string name="new_sticker_failed">File ini tidak bisa kupakai. Coba video atau foto lain.</string>
     <string name="preview_framing_cut">Yang keluar dari kotak akan terpotong.</string>
     <string name="preview_framing_reset">Atur ulang</string>
+    <string name="edit_reset_title">Atur ulang stiker?</string>
+    <string name="edit_reset_text">Bentuk, tepi, tulisan, dan potongan dihapus, dan gambar kembali ke tengah. Ini tidak bisa dibatalkan.</string>
     <string name="edit_tool_shape">Bentuk</string>
     <string name="edit_tool_draw">Manual</string>
     <string name="edit_tool_subject">Objek</string>

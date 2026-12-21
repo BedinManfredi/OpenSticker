@@ -112,6 +112,7 @@ fun PreviewScreen(
     // Where the playback is, for the cursor on the strip.
     var positionMs by remember { mutableLongStateOf(0L) }
     var confirmDiscard by remember { mutableStateOf(false) }
+    var confirmReset by remember { mutableStateOf(false) }
     // The tool whose page is open in place of the main one, and how the subject is touched up.
     var tool by remember { mutableStateOf<EditTool?>(null) }
     var brush by remember { mutableStateOf(Brush.ERASE) }
@@ -255,12 +256,11 @@ fun PreviewScreen(
             if (open == null) {
                 ScreenHeader(title = stringResource(R.string.preview_title), onBack = onBack) {
                     if (!state.blackCapture) {
-                        UndoButtons(
-                            canUndo = state.canUndo,
-                            canRedo = state.canRedo,
-                            enabled = !state.busy,
-                            onUndo = viewModel::undo,
-                            onRedo = viewModel::redo
+                        // Here the sticker is only looked at: going back step by step is inside the tools.
+                        TextAction(
+                            text = stringResource(R.string.preview_framing_reset),
+                            onClick = { confirmReset = true },
+                            enabled = !state.busy && (!state.edits.isDefault || !state.framing.isDefault)
                         )
                     }
                 }
@@ -441,6 +441,19 @@ fun PreviewScreen(
         }
     }
 
+    if (confirmReset) {
+        AppDialog(
+            title = stringResource(R.string.edit_reset_title),
+            text = stringResource(R.string.edit_reset_text),
+            confirmLabel = stringResource(R.string.preview_framing_reset),
+            onConfirm = {
+                confirmReset = false
+                viewModel.resetEdits()
+            },
+            dismissLabel = stringResource(R.string.common_cancel),
+            onDismiss = { confirmReset = false }
+        )
+    }
     if (confirmDiscard) {
         AppDialog(
             title = stringResource(R.string.preview_discard_title),
