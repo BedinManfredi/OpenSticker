@@ -1,5 +1,6 @@
 package com.bedinmanfredi.opensticker.sticker
 
+import android.graphics.Matrix
 import android.graphics.Path
 import kotlin.math.PI
 import kotlin.math.cos
@@ -8,7 +9,10 @@ import kotlin.math.sin
 /** The outline of the sticker: what falls outside it is transparent. */
 enum class StickerShape { SQUARE, ROUNDED, CIRCLE, HEART, STAR, BUBBLE, DRAWN }
 
-/** Colours offered for the border and the writing. They are the sticker's own, not the app's. */
+/**
+ * The main colours offered for the border and the writing; any other can be picked too. They are
+ * the sticker's own, not the app's.
+ */
 enum class StickerColor(val argb: Int) {
     WHITE(0xFFFFFFFF.toInt()),
     BLACK(0xFF111111.toInt()),
@@ -23,7 +27,8 @@ enum class StickerColor(val argb: Int) {
  */
 data class StickerText(
     val text: String = "",
-    val color: StickerColor = StickerColor.WHITE,
+    /** Colour as 0xAARRGGBB. */
+    val color: Int = StickerColor.WHITE.argb,
     val x: Float = 0.5f,
     val y: Float = 0.86f,
     val size: Float = 0.13f
@@ -37,14 +42,19 @@ data class StickerText(
 
 /**
  * Everything changed on the sticker beyond its framing: its [shape] (with the line [drawn] by
- * hand, as x, y pairs in shares of the side, for [StickerShape.DRAWN]), whether only the
- * [subject] of a photo is kept, its [border] and [borderWidth] (0 to 1), and its [text].
+ * hand, as x, y pairs in shares of the side, for [StickerShape.DRAWN]), where the shape sits
+ * ([shapeX], [shapeY]: its centre, in shares of the side) and how big it is ([shapeScale]),
+ * whether only the [subject] of a photo is kept, its [border] colour (0xAARRGGBB) and
+ * [borderWidth] (0 to 1), and its [text].
  */
 data class StickerEdits(
     val shape: StickerShape = StickerShape.SQUARE,
     val drawn: List<Float> = emptyList(),
+    val shapeX: Float = 0.5f,
+    val shapeY: Float = 0.5f,
+    val shapeScale: Float = 1f,
     val subject: Boolean = false,
-    val border: StickerColor? = null,
+    val border: Int? = null,
     val borderWidth: Float = 0.5f,
     val text: StickerText? = null
 ) {
@@ -55,10 +65,24 @@ data class StickerEdits(
     fun borderPx(side: Int): Float = side * (0.01f + 0.03f * borderWidth.coerceIn(0f, 1f))
 
     /**
-     * The shape as a path in a square of [side] pixels, or null for the plain square (nothing
-     * to cut). A line drawn by hand with too few points counts as the plain square.
+     * The shape as a path in a square of [side] pixels, moved and sized as chosen, or null for
+     * the plain square (nothing to cut). A line drawn by hand with too few points counts as the
+     * plain square; it is never moved or sized, it is already where it was drawn.
      */
     fun shapePath(side: Float): Path? {
+        val path = basePath(side) ?: return null
+        if (shape != StickerShape.DRAWN && (shapeScale != 1f || shapeX != 0.5f || shapeY != 0.5f)) {
+            path.transform(
+                Matrix().apply {
+                    setScale(shapeScale, shapeScale, side / 2f, side / 2f)
+                    postTranslate((shapeX - 0.5f) * side, (shapeY - 0.5f) * side)
+                }
+            )
+        }
+        return path
+    }
+
+    private fun basePath(side: Float): Path? {
         val s = side / 100f
         val path = Path()
         when (shape) {
@@ -117,5 +141,9 @@ data class StickerEdits(
     companion object {
         /** Fewer points than this make no shape: a tap, not a line. */
         const val MIN_DRAWN_POINTS = 8
+
+        /** Smallest and largest size of a shape, against its size when it fills the sticker. */
+        const val MIN_SHAPE_SCALE = 0.3f
+        const val MAX_SHAPE_SCALE = 1.6f
     }
 }

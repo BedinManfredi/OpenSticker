@@ -76,6 +76,9 @@ class StickerLook private constructor(
         fun contentScale(edits: StickerEdits, side: Int): Float =
             if (edits.border != null) (side - 2 * (edits.borderPx(side) + 2f)) / side else 1f
 
+        /** Writing darker than this gets a white edge instead of a black one. */
+        private const val DARK = 0.2f
+
         /** Directions used to grow the outline into a border: enough for a round, even edge. */
         private const val BORDER_STEPS = 24
 
@@ -107,7 +110,7 @@ class StickerLook private constructor(
 
             // With a border the content shrinks a little, so the border stays inside the sticker.
             val scale = contentScale(edits, side)
-            val border = edits.border?.let { drawBorder(mask, scale, edits.borderPx(side), it.argb, side) }
+            val border = edits.border?.let { drawBorder(mask, scale, edits.borderPx(side), it, side) }
             val overlay = edits.text?.takeIf { it.text.isNotBlank() }?.let { text ->
                 Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888).also {
                     drawText(Canvas(it), text, typeface, side.toFloat())
@@ -150,7 +153,7 @@ class StickerLook private constructor(
 
         /**
          * One line of [text] in a square of [side] pixels: filled in its colour, with an edge in
-         * black (white for black writing) so it reads on any picture. Shrunk to fit the width.
+         * black (white for dark writing) so it reads on any picture. Shrunk to fit the width.
          */
         fun drawText(canvas: Canvas, text: StickerText, typeface: Typeface?, side: Float) {
             val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -167,10 +170,11 @@ class StickerLook private constructor(
             paint.style = Paint.Style.STROKE
             paint.strokeJoin = Paint.Join.ROUND
             paint.strokeWidth = paint.textSize * 0.18f
-            paint.color = if (text.color == StickerColor.BLACK) Color.WHITE else StickerColor.BLACK.argb
+            // A dark edge, or a light one for dark writing.
+            paint.color = if (Color.luminance(text.color) < DARK) Color.WHITE else StickerColor.BLACK.argb
             canvas.drawText(text.text, x, baseline, paint)
             paint.style = Paint.Style.FILL
-            paint.color = text.color.argb
+            paint.color = text.color
             canvas.drawText(text.text, x, baseline, paint)
         }
     }

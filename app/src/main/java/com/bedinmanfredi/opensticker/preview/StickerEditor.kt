@@ -1,5 +1,6 @@
 package com.bedinmanfredi.opensticker.preview
 
+import android.graphics.RectF
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,14 +16,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,10 +34,14 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
@@ -42,28 +50,38 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.asComposePath
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.bedinmanfredi.opensticker.R
 import com.bedinmanfredi.opensticker.sticker.StickerColor
 import com.bedinmanfredi.opensticker.sticker.StickerEdits
 import com.bedinmanfredi.opensticker.sticker.StickerLook
 import com.bedinmanfredi.opensticker.sticker.StickerShape
+import com.bedinmanfredi.opensticker.ui.components.ColorSpectrum
 import com.bedinmanfredi.opensticker.ui.components.ColorSwatch
+import com.bedinmanfredi.opensticker.ui.components.IconAction
 import com.bedinmanfredi.opensticker.ui.components.LabeledSlider
-import com.bedinmanfredi.opensticker.ui.components.SecondaryButton
-import com.bedinmanfredi.opensticker.ui.components.SegmentedControl
+import com.bedinmanfredi.opensticker.ui.components.OtherColorSwatch
 import com.bedinmanfredi.opensticker.ui.components.TextAction
 import com.bedinmanfredi.opensticker.ui.components.ToolButton
 import com.bedinmanfredi.opensticker.ui.theme.AppShapes
@@ -71,9 +89,10 @@ import com.bedinmanfredi.opensticker.ui.theme.AppTheme
 import com.bedinmanfredi.opensticker.ui.theme.AppType
 import com.bedinmanfredi.opensticker.ui.theme.Sizes
 import com.bedinmanfredi.opensticker.ui.theme.Spacing
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** The tools under the sticker. Each opens its panel; the subject is for photos only. */
+/** The tools under the sticker. Each opens its own page; the subject is for photos only. */
 enum class EditTool { SHAPE, DRAW, SUBJECT, BORDER, TEXT }
 
 /** How the subject is touched up by hand: taking away or putting back. */
@@ -83,13 +102,27 @@ enum class Brush { ERASE, RESTORE }
 private const val BRUSH_MIN = 0.02f
 private const val BRUSH_MAX = 0.1f
 
+/** Default size of the finger when touching up the subject. */
+const val BRUSH_DEFAULT = 0.04f
+
+/** Half the widest the writing can be, as a share of the side: a tap this close to its centre picks it. */
+private const val TEXT_HALF_WIDTH = 0.46f
+
+/** Side of the sticker on the main page and, at most, in the page of a tool. */
+val STICKER_SIDE = 300.dp
+val STICKER_SIDE_LARGE = 380.dp
+
 /**
  * The square of the sticker as it will come out: the video or picture inside, cut to its shape
  * and subject, with its border and writing; transparent parts show a chequered background.
  *
- * What a finger does depends on the open [tool]: it draws the shape by hand, touches up the
- * subject, or moves the writing. Otherwise two fingers enlarge the video or picture and, once
- * enlarged, one finger moves it (before that, a finger scrolls the page as usual).
+ * What a finger does depends on the open [tool]: it moves and sizes the shape (or the picture,
+ * when there is no shape to move), draws the shape by hand, touches up the subject, or moves the
+ * writing. With no tool open two fingers enlarge the video or picture and, once enlarged, one
+ * finger moves it (before that, a finger scrolls the page as usual); a tap on the writing opens it.
+ *
+ * While the writing is dragged [onTextDrag] gets where the finger is on the screen, and null
+ * with the place where it was let go when it ends.
  */
 @Composable
 fun StickerSquare(
@@ -98,10 +131,17 @@ fun StickerSquare(
     brush: Brush,
     brushSize: Float,
     enabled: Boolean,
+    maxSide: Dp,
     onTransform: (zoomChange: Float, moveX: Float, moveY: Float) -> Unit,
+    onShapeTransform: (moveX: Float, moveY: Float, zoomChange: Float) -> Unit,
     onDrawn: (List<Float>) -> Unit,
     onBrush: (fromX: Float, fromY: Float, toX: Float, toY: Float) -> Unit,
     onMoveText: (moveX: Float, moveY: Float, zoomChange: Float) -> Unit,
+    onGestureStart: () -> Unit,
+    onStrokeStart: () -> Unit,
+    onTextTap: () -> Unit,
+    onTextSelect: () -> Unit,
+    onTextDrag: (finger: Offset?, released: Offset?) -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
@@ -115,15 +155,24 @@ fun StickerSquare(
     val enlarged by rememberUpdatedState(state.framing.zoom > 1f)
     val currentScale by rememberUpdatedState(StickerLook.contentScale(state.edits, StickerLook.PREVIEW_SIDE))
     val hasText by rememberUpdatedState(!state.edits.text?.text.isNullOrBlank())
+    val text by rememberUpdatedState(state.edits.text)
+    val edits by rememberUpdatedState(state.edits)
     // The line being drawn by hand, and where the finger touching up the subject is.
     var drawing by remember { mutableStateOf<List<Offset>>(emptyList()) }
     var finger by remember { mutableStateOf<Offset?>(null) }
+    var place by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val movableShape = tool == EditTool.SHAPE &&
+        state.edits.shape != StickerShape.SQUARE &&
+        state.edits.shape != StickerShape.DRAWN
+    val searching = tool == EditTool.SUBJECT &&
+        (state.subject == SubjectSearch.SEARCHING || state.subject == SubjectSearch.NOT_STARTED)
 
     Box(
         modifier
-            .widthIn(max = 300.dp)
+            .widthIn(max = maxSide)
             .fillMaxWidth()
             .aspectRatio(1f)
+            .onGloballyPositioned { place = it }
             .clip(AppShapes.card)
             .drawBehind { drawChequers(colors.surface, colors.outline) }
             .border(Sizes.border, colors.outline, AppShapes.card)
@@ -132,6 +181,49 @@ fun StickerSquare(
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
                     when (tool) {
+                        EditTool.SHAPE -> {
+                            down.consume()
+                            val shaped = edits.shape != StickerShape.SQUARE && edits.shape != StickerShape.DRAWN
+                            // Near a corner of the shape one finger sizes it, elsewhere it moves it.
+                            val box = shapeBox(edits, size.width.toFloat(), currentScale)
+                            val corner = 32.dp.toPx()
+                            val sizing = shaped &&
+                                box != null &&
+                                listOf(
+                                    box.topLeft,
+                                    box.topRight,
+                                    box.bottomLeft,
+                                    box.bottomRight
+                                ).any { (it - down.position).getDistance() < corner }
+                            var moved = false
+                            var last = down.position
+                            do {
+                                val event = awaitPointerEvent()
+                                val pan = event.calculatePan()
+                                val zoom = event.calculateZoom()
+                                if (pan != Offset.Zero || zoom != 1f) {
+                                    if (!moved) onGestureStart()
+                                    moved = true
+                                    val change = event.changes.firstOrNull { it.id == down.id }
+                                    when {
+                                        !shaped -> onTransform(zoom, pan.x / size.width, pan.y / size.height)
+                                        sizing && box != null && change != null -> {
+                                            val centre = box.center
+                                            val before = (last - centre).getDistance()
+                                            val now = (change.position - centre).getDistance()
+                                            if (before > 1f) onShapeTransform(0f, 0f, now / before)
+                                        }
+                                        else -> onShapeTransform(
+                                            pan.x / size.width / currentScale,
+                                            pan.y / size.height / currentScale,
+                                            zoom
+                                        )
+                                    }
+                                    change?.let { last = it.position }
+                                }
+                                event.changes.forEach { if (it.positionChanged()) it.consume() }
+                            } while (event.changes.any { it.pressed })
+                        }
                         EditTool.DRAW -> {
                             down.consume()
                             val points = mutableListOf(down.position)
@@ -159,6 +251,7 @@ fun StickerSquare(
                         }
                         EditTool.SUBJECT -> {
                             down.consume()
+                            onStrokeStart()
                             var last = down.position
                             finger = last
                             onBrush(
@@ -186,24 +279,57 @@ fun StickerSquare(
                             finger = null
                         }
                         EditTool.TEXT -> {
-                            if (!hasText) return@awaitEachGesture
+                            down.consume()
+                            var moved = false
+                            var last = down.position
                             do {
                                 val event = awaitPointerEvent()
                                 val pan = event.calculatePan()
-                                onMoveText(pan.x / size.width, pan.y / size.height, event.calculateZoom())
+                                val zoom = event.calculateZoom()
+                                if (hasText && (pan != Offset.Zero || zoom != 1f)) {
+                                    if (!moved) onGestureStart()
+                                    moved = true
+                                    onMoveText(pan.x / size.width, pan.y / size.height, zoom)
+                                    event.changes.firstOrNull { it.id == down.id }?.let { last = it.position }
+                                    place?.takeIf { it.isAttached }?.let { onTextDrag(it.localToRoot(last), null) }
+                                }
                                 event.changes.forEach { if (it.positionChanged()) it.consume() }
                             } while (event.changes.any { it.pressed })
+                            if (moved) {
+                                onTextDrag(null, place?.takeIf { it.isAttached }?.localToRoot(last))
+                            } else {
+                                // A tap on the sticker brings the keyboard back.
+                                onTextTap()
+                            }
                         }
-                        else -> {
+                        null -> {
+                            var moved = false
+                            // A finger that travels is scrolling the page, not tapping.
+                            var travelled = false
                             do {
                                 val event = awaitPointerEvent()
+                                event.changes.firstOrNull { it.id == down.id }?.let {
+                                    if ((it.position - down.position).getDistance() > viewConfiguration.touchSlop) {
+                                        travelled = true
+                                    }
+                                }
                                 val fingers = event.changes.count { it.pressed }
                                 if (fingers >= 2 || enlarged) {
+                                    if (!moved) onGestureStart()
+                                    moved = true
                                     val pan = event.calculatePan()
                                     onTransform(event.calculateZoom(), pan.x / size.width, pan.y / size.height)
                                     event.changes.forEach { if (it.positionChanged()) it.consume() }
                                 }
                             } while (event.changes.any { it.pressed })
+                            // A tap on the writing opens it again, to change it or take it away.
+                            val written = text
+                            if (!moved && !travelled && hasText && written != null) {
+                                val x = down.position.x / size.width
+                                val y = down.position.y / size.height
+                                val onText = abs(x - written.x) < TEXT_HALF_WIDTH && abs(y - written.y) < written.size
+                                if (onText) onTextSelect()
+                            }
                         }
                     }
                 }
@@ -235,6 +361,10 @@ fun StickerSquare(
             content()
         }
         overlay?.let { Image(it, contentDescription = null, modifier = Modifier.fillMaxSize()) }
+        if (movableShape) {
+            val outline = state.edits
+            Box(Modifier.fillMaxSize().drawBehind { drawShapeHandles(outline, contentScale, colors.primary) })
+        }
         if (drawing.size > 1) {
             val line = remember(drawing) {
                 Path().apply {
@@ -265,11 +395,55 @@ fun StickerSquare(
                 }
             )
         }
+        if (searching) {
+            Column(
+                Modifier.fillMaxSize().background(colors.background.copy(alpha = 0.75f)).padding(Spacing.l),
+                verticalArrangement = Arrangement.spacedBy(Spacing.m, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                CircularProgressIndicator(color = colors.primary)
+                Text(
+                    stringResource(R.string.edit_subject_searching),
+                    style = AppType.bodySmall,
+                    color = colors.onBackground,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+    }
+}
+
+/** Where the shape is, on a square of [side] pixels shown with the content shrunk by [scale]; null without a shape. */
+private fun shapeBox(edits: StickerEdits, side: Float, scale: Float): Rect? {
+    val path = edits.shapePath(side) ?: return null
+    val bounds = RectF().also { path.computeBounds(it, true) }
+    val centre = side / 2f
+    fun shown(value: Float) = centre + (value - centre) * scale
+    return Rect(shown(bounds.left), shown(bounds.top), shown(bounds.right), shown(bounds.bottom))
+}
+
+/** The outline of the shape, dashed, with a round handle at each corner of its box. */
+private fun DrawScope.drawShapeHandles(edits: StickerEdits, scale: Float, color: Color) {
+    val path = edits.shapePath(size.width) ?: return
+    scale(scale, scale) {
+        drawPath(
+            path.asComposePath(),
+            color,
+            style = Stroke(
+                width = 2.dp.toPx() / scale,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 5.dp.toPx()))
+            )
+        )
+    }
+    val box = shapeBox(edits, size.width, scale) ?: return
+    listOf(box.topLeft, box.topRight, box.bottomLeft, box.bottomRight).forEach {
+        drawCircle(Color.White, 9.dp.toPx(), it)
+        drawCircle(color, 9.dp.toPx(), it, style = Stroke(width = 2.5.dp.toPx()))
     }
 }
 
 /** The chequered background that stands for "transparent". */
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawChequers(light: Color, dark: Color) {
+private fun DrawScope.drawChequers(light: Color, dark: Color) {
     drawRect(light)
     val cell = 10.dp.toPx()
     val columns = (size.width / cell).toInt() + 1
@@ -285,22 +459,9 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawChequers(light:
 
 /** The row of tools under the sticker. A blue dot marks the tools in use. */
 @Composable
-fun EditToolRow(
-    tools: List<EditTool>,
-    selected: EditTool?,
-    edits: StickerEdits,
-    enabled: Boolean,
-    onSelect: (EditTool) -> Unit
-) {
+fun EditToolRow(tools: List<EditTool>, edits: StickerEdits, enabled: Boolean, onSelect: (EditTool) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         tools.forEach { tool ->
-            val (icon, label) = when (tool) {
-                EditTool.SHAPE -> R.drawable.ic_tool_shape to R.string.edit_tool_shape
-                EditTool.DRAW -> R.drawable.ic_tool_draw to R.string.edit_tool_draw
-                EditTool.SUBJECT -> R.drawable.ic_tool_subject to R.string.edit_tool_subject
-                EditTool.BORDER -> R.drawable.ic_tool_border to R.string.edit_tool_border
-                EditTool.TEXT -> R.drawable.ic_tool_text to R.string.edit_tool_text
-            }
             val active = when (tool) {
                 EditTool.SHAPE -> edits.shape != StickerShape.SQUARE && edits.shape != StickerShape.DRAWN
                 EditTool.DRAW -> edits.shape == StickerShape.DRAWN
@@ -309,9 +470,9 @@ fun EditToolRow(
                 EditTool.TEXT -> !edits.text?.text.isNullOrBlank()
             }
             ToolButton(
-                painter = painterResource(icon),
-                label = stringResource(label),
-                selected = tool == selected,
+                painter = painterResource(toolIcon(tool)),
+                label = stringResource(toolName(tool)),
+                selected = false,
                 active = active,
                 onClick = { onSelect(tool) },
                 enabled = enabled,
@@ -321,71 +482,115 @@ fun EditToolRow(
     }
 }
 
-/** The panel of the open [tool], under the row of tools. "Fatto" closes it. */
+private fun toolIcon(tool: EditTool) = when (tool) {
+    EditTool.SHAPE -> R.drawable.ic_tool_shape
+    EditTool.DRAW -> R.drawable.ic_tool_draw
+    EditTool.SUBJECT -> R.drawable.ic_tool_subject
+    EditTool.BORDER -> R.drawable.ic_tool_border
+    EditTool.TEXT -> R.drawable.ic_tool_text
+}
+
+private fun toolName(tool: EditTool) = when (tool) {
+    EditTool.SHAPE -> R.string.edit_tool_shape
+    EditTool.DRAW -> R.string.edit_tool_draw
+    EditTool.SUBJECT -> R.string.edit_tool_subject
+    EditTool.BORDER -> R.string.edit_tool_border
+    EditTool.TEXT -> R.string.edit_tool_text
+}
+
+/** Top of the page of a tool: ✕ leaves it as it was, the name, ✓ keeps what was done. */
 @Composable
-fun EditPanel(
-    tool: EditTool,
-    state: PreviewUiState,
-    viewModel: PreviewViewModel,
-    brush: Brush,
-    onBrush: (Brush) -> Unit,
-    brushSize: Float,
-    onBrushSize: (Float) -> Unit,
+fun ToolHeader(tool: EditTool, onCancel: () -> Unit, onDone: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        IconAction(
+            painter = painterResource(R.drawable.ic_close),
+            contentDescription = stringResource(R.string.common_cancel),
+            onClick = onCancel
+        )
+        Text(
+            stringResource(toolName(tool)),
+            style = AppType.title,
+            color = AppTheme.colors.onBackground,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.weight(1f)
+        )
+        DoneButton(onClick = onDone)
+    }
+}
+
+/** The blue tick that closes a tool, keeping what was done. */
+@Composable
+private fun DoneButton(onClick: () -> Unit) {
+    val colors = AppTheme.colors
+    Box(
+        Modifier
+            .size(44.dp)
+            .clip(AppShapes.round)
+            .background(colors.primary)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_check),
+            contentDescription = stringResource(R.string.edit_done),
+            tint = colors.onPrimary,
+            modifier = Modifier.size(Sizes.icon)
+        )
+    }
+}
+
+/** Take back the last change, or put it again. */
+@Composable
+fun UndoButtons(canUndo: Boolean, canRedo: Boolean, enabled: Boolean, onUndo: () -> Unit, onRedo: () -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        RoundIcon(R.drawable.ic_undo, stringResource(R.string.edit_undo), enabled && canUndo, onUndo)
+        RoundIcon(R.drawable.ic_redo, stringResource(R.string.edit_redo), enabled && canRedo, onRedo)
+    }
+}
+
+@Composable
+private fun RoundIcon(
+    icon: Int,
+    description: String,
     enabled: Boolean,
-    onDone: () -> Unit
+    onClick: () -> Unit,
+    size: Dp = 40.dp,
+    tint: Color = AppTheme.colors.onBackground,
+    background: Color = AppTheme.colors.surface
 ) {
     val colors = AppTheme.colors
-    val title = when (tool) {
-        EditTool.SHAPE -> R.string.edit_tool_shape
-        EditTool.DRAW -> R.string.edit_tool_draw
-        EditTool.SUBJECT -> R.string.edit_tool_subject
-        EditTool.BORDER -> R.string.edit_tool_border
-        EditTool.TEXT -> R.string.edit_tool_text
-    }
-    Column(
+    Box(
         Modifier
-            .fillMaxWidth()
-            .clip(AppShapes.card)
-            .background(colors.surface)
-            .border(Sizes.border, colors.outline, AppShapes.card)
-            .padding(Spacing.m),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .size(size)
+            .clip(AppShapes.round)
+            .background(background)
+            .border(Sizes.border, if (background == colors.surface) colors.outline else background, AppShapes.round)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(title),
-                style = AppType.title,
-                color = colors.onBackground,
-                modifier = Modifier.weight(1f)
-            )
-            TextAction(text = stringResource(R.string.edit_done), onClick = onDone)
-        }
-        when (tool) {
-            EditTool.SHAPE -> ShapePanel(state.edits.shape, enabled, viewModel::setShape)
-            EditTool.DRAW -> {
-                Hint(stringResource(R.string.edit_draw_hint))
-                if (state.edits.shape == StickerShape.DRAWN) {
-                    SecondaryButton(
-                        text = stringResource(R.string.edit_draw_restart),
-                        onClick = viewModel::clearDrawn,
-                        enabled = enabled
-                    )
-                }
-            }
-            EditTool.SUBJECT -> SubjectPanel(state, viewModel, brush, onBrush, brushSize, onBrushSize, enabled)
-            EditTool.BORDER -> BorderPanel(state.edits, viewModel)
-            EditTool.TEXT -> TextPanel(state.edits, viewModel, enabled)
-        }
+        Icon(
+            painterResource(icon),
+            contentDescription = description,
+            tint = if (enabled) tint else colors.outline,
+            modifier = Modifier.size(size * 0.55f)
+        )
     }
 }
 
 @Composable
-private fun Hint(text: String) {
-    Text(text, style = AppType.bodySmall, color = AppTheme.colors.onSurfaceVariant)
+private fun Hint(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = AppType.body,
+        color = AppTheme.colors.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = modifier.fillMaxWidth()
+    )
 }
 
+/** The six shapes, large, with their names, in two rows. */
 @Composable
-private fun ShapePanel(current: StickerShape, enabled: Boolean, onSelect: (StickerShape) -> Unit) {
+fun ShapeChoices(current: StickerShape, enabled: Boolean, onSelect: (StickerShape) -> Unit) {
     val shapes = listOf(
         StickerShape.SQUARE to R.string.edit_shape_square,
         StickerShape.ROUNDED to R.string.edit_shape_rounded,
@@ -394,9 +599,10 @@ private fun ShapePanel(current: StickerShape, enabled: Boolean, onSelect: (Stick
         StickerShape.STAR to R.string.edit_shape_star,
         StickerShape.BUBBLE to R.string.edit_shape_bubble
     )
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        Hint(stringResource(R.string.edit_shape_hint))
         shapes.chunked(3).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                 row.forEach { (shape, label) ->
                     ShapeTile(
                         shape = shape,
@@ -410,10 +616,9 @@ private fun ShapePanel(current: StickerShape, enabled: Boolean, onSelect: (Stick
             }
         }
     }
-    Hint(stringResource(R.string.edit_shape_hint))
 }
 
-/** A shape to pick, drawn with the same outline the sticker will have. */
+/** A shape to pick, drawn with the same outline the sticker will have, and its name. */
 @Composable
 private fun ShapeTile(
     shape: StickerShape,
@@ -428,34 +633,54 @@ private fun ShapeTile(
     Column(
         modifier
             .clip(AppShapes.button)
-            .background(if (selected) colors.primaryContainer else colors.background)
-            .border(
-                if (selected) Sizes.buttonBorder else Sizes.border,
-                if (selected) colors.accent else colors.outline,
-                AppShapes.button
-            )
             .clickable(enabled = enabled, role = Role.RadioButton, onClick = onClick)
-            .padding(vertical = Spacing.s),
+            .semantics(mergeDescendants = true) { this.selected = selected },
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Box(
-            Modifier.size(28.dp).drawBehind {
-                StickerEdits(shape = shape).shapePath(size.width)?.let { drawPath(it.asComposePath(), tint) }
-                    ?: drawRect(tint, topLeft = Offset(size.width * 0.06f, size.width * 0.06f), size = size * 0.88f)
-            }
-        )
+            Modifier
+                .fillMaxWidth()
+                .height(72.dp)
+                .clip(AppShapes.card)
+                .background(if (selected) colors.primaryContainer else colors.surface)
+                .border(
+                    if (selected) Sizes.buttonBorder else Sizes.border,
+                    if (selected) colors.accent else colors.outline,
+                    AppShapes.card
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                Modifier.size(36.dp).drawBehind {
+                    StickerEdits(shape = shape).shapePath(size.width)?.let { drawPath(it.asComposePath(), tint) }
+                        ?: drawRect(tint, topLeft = Offset(size.width * 0.06f, size.width * 0.06f), size = size * 0.88f)
+                }
+            )
+        }
         Text(
             label,
-            style = AppType.bodySmall.copy(fontWeight = FontWeight.Bold, fontSize = 12.sp),
-            color = tint,
-            maxLines = 1
+            style = AppType.bodySmall.copy(fontWeight = FontWeight.Bold),
+            color = if (selected) colors.accent else colors.onSurfaceVariant
         )
     }
 }
 
+/** What "A mano" needs below the sticker: just what to do. */
 @Composable
-private fun SubjectPanel(
+fun DrawChoices() {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        Hint(stringResource(R.string.edit_draw_hint))
+        Hint(stringResource(R.string.edit_draw_undo))
+    }
+}
+
+/**
+ * The subject: while it is looked for the sticker says so; then how it went, and, once found,
+ * "Cancella" / "Rimetti" and the size of the finger.
+ */
+@Composable
+fun SubjectChoices(
     state: PreviewUiState,
     viewModel: PreviewViewModel,
     brush: Brush,
@@ -464,52 +689,88 @@ private fun SubjectPanel(
     onBrushSize: (Float) -> Unit,
     enabled: Boolean
 ) {
-    when (state.subject) {
-        SubjectSearch.NOT_STARTED, SubjectSearch.SEARCHING -> Hint(stringResource(R.string.edit_subject_searching))
-        SubjectSearch.NOTHING -> Hint(stringResource(R.string.edit_subject_nothing))
-        SubjectSearch.FAILED -> {
-            Hint(stringResource(R.string.edit_subject_failed))
-            SecondaryButton(
-                text = stringResource(R.string.edit_subject_retry),
-                onClick = viewModel::findSubject,
-                enabled = enabled
-            )
-        }
-        SubjectSearch.FOUND -> if (state.edits.subject) {
-            Hint(stringResource(R.string.edit_subject_found))
-            SegmentedControl(
-                options = listOf(
-                    Brush.ERASE to stringResource(R.string.edit_subject_erase),
-                    Brush.RESTORE to stringResource(R.string.edit_subject_restore)
-                ),
-                selected = brush,
-                onSelect = onBrush
-            )
-            LabeledSlider(
-                title = stringResource(R.string.edit_subject_finger),
-                value = brushSize,
-                onValueChange = onBrushSize,
-                range = BRUSH_MIN..BRUSH_MAX
-            )
-            TextAction(
-                text = stringResource(R.string.edit_subject_off),
-                onClick = viewModel::dropSubject,
-                enabled = enabled
-            )
-        } else {
-            SecondaryButton(
-                text = stringResource(R.string.edit_subject_on),
-                onClick = viewModel::findSubject,
-                enabled = enabled
-            )
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        when (state.subject) {
+            SubjectSearch.NOT_STARTED, SubjectSearch.SEARCHING -> Unit
+            SubjectSearch.NOTHING -> Hint(stringResource(R.string.edit_subject_nothing))
+            SubjectSearch.FAILED -> {
+                Hint(stringResource(R.string.edit_subject_failed))
+                state.subjectError?.let {
+                    Text(
+                        stringResource(R.string.edit_subject_detail, it),
+                        style = AppType.bodySmall,
+                        color = AppTheme.colors.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                TextAction(
+                    text = stringResource(R.string.edit_subject_retry),
+                    onClick = viewModel::findSubject,
+                    enabled = enabled,
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                )
+            }
+            SubjectSearch.FOUND -> if (state.edits.subject) {
+                Hint(stringResource(R.string.edit_subject_found))
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    BigChoice(
+                        text = stringResource(R.string.edit_subject_erase),
+                        icon = R.drawable.ic_tool_subject_erase,
+                        selected = brush == Brush.ERASE,
+                        onClick = { onBrush(Brush.ERASE) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    BigChoice(
+                        text = stringResource(R.string.edit_subject_restore),
+                        icon = R.drawable.ic_tool_subject_restore,
+                        selected = brush == Brush.RESTORE,
+                        onClick = { onBrush(Brush.RESTORE) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                LabeledSlider(
+                    value = brushSize,
+                    onValueChange = onBrushSize,
+                    start = stringResource(R.string.edit_subject_finger_small),
+                    end = stringResource(R.string.edit_subject_finger_large),
+                    range = BRUSH_MIN..BRUSH_MAX,
+                    title = stringResource(R.string.edit_subject_finger)
+                )
+            } else {
+                TextAction(
+                    text = stringResource(R.string.edit_subject_on),
+                    onClick = viewModel::findSubject,
+                    enabled = enabled,
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                )
+            }
         }
     }
 }
 
-/** Default size of the finger when touching up the subject. */
-const val BRUSH_DEFAULT = 0.04f
+/** One of two large choices with an icon: filled when chosen. */
+@Composable
+private fun BigChoice(text: String, icon: Int, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = AppTheme.colors
+    val content = if (selected) colors.background else colors.onBackground
+    Row(
+        modifier
+            .height(52.dp)
+            .clip(AppShapes.card)
+            .background(if (selected) colors.onBackground else colors.surface)
+            .border(Sizes.border, if (selected) colors.onBackground else colors.outline, AppShapes.card)
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .semantics { this.selected = selected },
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(painterResource(icon), contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
+        Text(text, style = AppType.body.copy(fontWeight = FontWeight.ExtraBold), color = content)
+    }
+}
 
-/** The colours of the border and the writing, with their names. */
+/** The main colours of the border and the writing, with their names. */
 private val stickerColors = listOf(
     StickerColor.WHITE to R.string.edit_color_white,
     StickerColor.BLACK to R.string.edit_color_black,
@@ -518,70 +779,139 @@ private val stickerColors = listOf(
     StickerColor.BLUE to R.string.edit_color_blue
 )
 
+/** True when [argb] is one of the main colours (or none): otherwise it came from the full palette. */
+private fun isMainColor(argb: Int?) = argb == null || stickerColors.any { it.first.argb == argb }
+
+/** The border: none, the main colours and "Altro" with the full palette; then how thick. */
 @Composable
-private fun BorderPanel(edits: StickerEdits, viewModel: PreviewViewModel) {
-    val options = listOf<Pair<StickerColor?, Int>>(null to R.string.edit_border_none) +
-        stickerColors.filter { it.first != StickerColor.RED }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        options.forEach { (color, name) ->
-            val label = stringResource(name)
-            ColorSwatch(
-                color = color?.let { Color(it.argb) },
-                selected = edits.border == color,
-                description = label,
-                caption = label,
-                onClick = { viewModel.setBorder(color) }
+fun BorderChoices(edits: StickerEdits, viewModel: PreviewViewModel) {
+    var palette by remember { mutableStateOf(false) }
+    val options = listOf<StickerColor?>(null) + stickerColors.map { it.first }.filter { it != StickerColor.RED }
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            options.forEach { color ->
+                val name = stickerColors.firstOrNull { it.first == color }?.second ?: R.string.edit_border_none
+                ColorSwatch(
+                    color = color?.let { Color(it.argb) },
+                    selected = !palette && edits.border == color?.argb,
+                    description = stringResource(name),
+                    caption = stringResource(name),
+                    onClick = {
+                        palette = false
+                        viewModel.setBorder(color?.argb)
+                    },
+                    size = 36.dp
+                )
+            }
+            val other = edits.border?.takeIf { !isMainColor(it) }
+            OtherColorSwatch(
+                color = other?.let { Color(it) },
+                selected = palette || other != null,
+                description = stringResource(R.string.edit_color_other),
+                caption = stringResource(R.string.edit_color_other),
+                onClick = { palette = true },
+                size = 36.dp
+            )
+        }
+        if (palette) ColorSpectrum(onPick = { argb, moving -> viewModel.setBorder(argb, picking = moving) })
+        if (edits.border != null) {
+            LabeledSlider(
+                value = edits.borderWidth,
+                onValueChange = viewModel::setBorderWidth,
+                start = stringResource(R.string.edit_border_thin),
+                end = stringResource(R.string.edit_border_thick),
+                title = stringResource(R.string.edit_border_width)
             )
         }
     }
-    if (edits.border != null) {
-        LabeledSlider(
-            title = stringResource(R.string.edit_border_width),
-            value = edits.borderWidth,
-            onValueChange = viewModel::setBorderWidth,
-            start = stringResource(R.string.edit_border_thin),
-            end = stringResource(R.string.edit_border_thick)
-        )
+}
+
+/**
+ * The colours of the writing, right under the sticker while it is written, with "Altro": it
+ * opens the full palette ([palette]) in place of the keyboard.
+ */
+@Composable
+fun TextColors(edits: StickerEdits, viewModel: PreviewViewModel, palette: Boolean, onPalette: (Boolean) -> Unit) {
+    val current = edits.text?.color ?: StickerColor.WHITE.argb
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+            stickerColors.forEach { (color, name) ->
+                ColorSwatch(
+                    color = Color(color.argb),
+                    selected = !palette && current == color.argb,
+                    description = stringResource(name),
+                    onClick = {
+                        onPalette(false)
+                        viewModel.setTextColor(color.argb)
+                    },
+                    size = 28.dp
+                )
+            }
+            OtherColorSwatch(
+                color = current.takeIf { !isMainColor(it) }?.let { Color(it) },
+                selected = palette || !isMainColor(current),
+                description = stringResource(R.string.edit_color_other),
+                onClick = { onPalette(true) },
+                size = 28.dp
+            )
+        }
+        if (palette) {
+            ColorSpectrum(onPick = { argb, moving -> viewModel.setTextColor(argb, picking = moving) })
+            Hint(stringResource(R.string.edit_text_again))
+        }
     }
 }
 
+/** The bin that shows while the writing is dragged: let go on it, and the writing is gone. */
 @Composable
-private fun TextPanel(edits: StickerEdits, viewModel: PreviewViewModel, enabled: Boolean) {
+fun TextBin(over: Boolean, onPlaced: (Rect) -> Unit) {
     val colors = AppTheme.colors
-    val text = edits.text
-    OutlinedTextField(
-        value = text?.text.orEmpty(),
+    Column(
+        Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Spacing.s)
+    ) {
+        Box(
+            Modifier
+                .size(if (over) 76.dp else 64.dp)
+                .onGloballyPositioned { onPlaced(it.boundsInRoot()) }
+                .clip(AppShapes.round)
+                .background(colors.danger),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_delete),
+                contentDescription = stringResource(R.string.edit_text_remove),
+                tint = Color.White,
+                modifier = Modifier.size(28.dp)
+            )
+        }
+        Hint(stringResource(R.string.edit_text_bin))
+    }
+}
+
+/**
+ * The field that receives the keyboard while writing: it is not seen, the writing shows on the
+ * sticker itself. It takes the keyboard as soon as it appears, and again on [focusRequester].
+ */
+@Composable
+fun HiddenTextField(edits: StickerEdits, viewModel: PreviewViewModel, focusRequester: FocusRequester) {
+    BasicTextField(
+        value = edits.text?.text.orEmpty(),
         onValueChange = viewModel::setText,
-        enabled = enabled,
-        modifier = Modifier.fillMaxWidth(),
         singleLine = true,
-        textStyle = AppType.body,
-        placeholder = {
-            Text(stringResource(R.string.edit_text_placeholder), style = AppType.body, color = colors.onSurfaceVariant)
-        },
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.Sentences,
             imeAction = ImeAction.Done
         ),
-        shape = AppShapes.button,
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = colors.accent,
-            unfocusedBorderColor = colors.outline,
-            cursorColor = colors.accent,
-            focusedTextColor = colors.onBackground,
-            unfocusedTextColor = colors.onBackground
-        )
+        modifier = Modifier
+            .size(1.dp)
+            .alpha(0f)
+            .focusRequester(focusRequester)
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        stickerColors.forEach { (color, name) ->
-            ColorSwatch(
-                color = Color(color.argb),
-                selected = (text?.color ?: StickerColor.WHITE) == color,
-                description = stringResource(name),
-                onClick = { viewModel.setTextColor(color) },
-                size = 32.dp
-            )
-        }
-    }
-    Hint(stringResource(R.string.edit_text_hint))
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
 }
+
+/** True when [point] is on this box or within [margin] of it: a finger let go near the bin counts. */
+fun Rect.near(point: Offset, margin: Float): Boolean =
+    point.x in (left - margin)..(right + margin) && point.y in (top - margin)..(bottom + margin)

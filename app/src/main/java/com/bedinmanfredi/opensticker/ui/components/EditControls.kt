@@ -3,10 +3,14 @@ package com.bedinmanfredi.opensticker.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -16,12 +20,22 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -157,20 +171,151 @@ fun ColorSwatch(
     }
 }
 
-/** A value between two ends, with a title above and optional words at the ends. */
+/** The colours of the rainbow, for "other colours" and the full palette. */
+private val rainbow = listOf(
+    Color(0xFFFF0000),
+    Color(0xFFFFFF00),
+    Color(0xFF00FF00),
+    Color(0xFF00FFFF),
+    Color(0xFF0000FF),
+    Color(0xFFFF00FF),
+    Color(0xFFFF0000)
+)
+
+/**
+ * "Other colours": a rainbow circle that opens the full palette. Once a colour is picked from
+ * there ([color]), it shows in the middle.
+ */
+@Composable
+fun OtherColorSwatch(
+    color: Color?,
+    selected: Boolean,
+    description: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    caption: String? = null,
+    size: Dp = 40.dp
+) {
+    val colors = AppTheme.colors
+    Column(
+        modifier = modifier
+            .clip(AppShapes.button)
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .semantics(mergeDescendants = true) {
+                contentDescription = description
+                this.selected = selected
+            }
+            .padding(Spacing.xs),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Box(
+            Modifier
+                .size(size + 8.dp)
+                .border(Sizes.buttonBorder, if (selected) colors.accent else Color.Transparent, AppShapes.round)
+                .padding(4.dp)
+                .clip(AppShapes.round)
+                .background(Brush.sweepGradient(rainbow)),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                Modifier
+                    .size(size * 0.5f)
+                    .clip(AppShapes.round)
+                    .background(Color.White)
+                    .padding(2.dp)
+                    .clip(AppShapes.round)
+                    .background(color ?: Color.White),
+                contentAlignment = Alignment.Center
+            ) {
+                if (color == null) {
+                    Box(Modifier.size(width = size * 0.26f, height = 2.dp).background(colors.onBackground))
+                    Box(Modifier.size(width = 2.dp, height = size * 0.26f).background(colors.onBackground))
+                }
+            }
+        }
+        if (caption != null) {
+            Text(caption, style = captionStyle, color = if (selected) colors.accent else colors.onSurfaceVariant)
+        }
+    }
+}
+
+/**
+ * Every colour: the rainbow from left to right, lighter towards the top and darker towards the
+ * bottom. A finger on it picks; [onPick] gets 0xAARRGGBB while the finger moves ([moving]) and
+ * once more when it lifts.
+ */
+@Composable
+fun ColorSpectrum(onPick: (argb: Int, moving: Boolean) -> Unit, modifier: Modifier = Modifier) {
+    var picked by remember { mutableStateOf<Offset?>(null) }
+    fun colorAt(at: Offset, width: Float, height: Float): Color {
+        val hue = (at.x / width).coerceIn(0f, 1f) * 360f
+        val y = (at.y / height).coerceIn(0f, 1f)
+        val hsv = if (y < 0.5f) floatArrayOf(hue, y * 2f, 1f) else floatArrayOf(hue, 1f, 1f - (y - 0.5f) * 2f)
+        return Color(android.graphics.Color.HSVToColor(hsv))
+    }
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(120.dp)
+            .clip(AppShapes.card)
+            .drawBehind {
+                drawRect(Brush.horizontalGradient(rainbow))
+                drawRect(
+                    Brush.verticalGradient(
+                        0f to Color.White,
+                        0.5f to Color.White.copy(alpha = 0f),
+                        0.5f to Color.Black.copy(alpha = 0f),
+                        1f to Color.Black
+                    )
+                )
+                picked?.let { at ->
+                    val radius = 12.dp.toPx()
+                    drawCircle(colorAt(at, size.width, size.height), radius, at)
+                    drawCircle(Color.White, radius, at, style = Stroke(width = 3.dp.toPx()))
+                }
+            }
+            .pointerInput(Unit) {
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    down.consume()
+                    fun pick(at: Offset, moving: Boolean) {
+                        val inside =
+                            Offset(at.x.coerceIn(0f, size.width.toFloat()), at.y.coerceIn(0f, size.height.toFloat()))
+                        picked = inside
+                        onPick(colorAt(inside, size.width.toFloat(), size.height.toFloat()).toArgb(), moving)
+                    }
+                    pick(down.position, true)
+                    var last = down.position
+                    do {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        last = change.position
+                        change.consume()
+                        pick(last, true)
+                    } while (change.pressed)
+                    pick(last, false)
+                }
+            }
+    )
+}
+
+/** A value between two ends, with optional words at the ends and an optional title above. */
 @Composable
 fun LabeledSlider(
-    title: String,
     value: Float,
     onValueChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
     start: String? = null,
     end: String? = null,
-    range: ClosedFloatingPointRange<Float> = 0f..1f
+    range: ClosedFloatingPointRange<Float> = 0f..1f,
+    title: String? = null
 ) {
     val colors = AppTheme.colors
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        Text(title, style = AppType.bodySmall.copy(fontWeight = FontWeight.Bold), color = colors.onBackground)
+        title?.let {
+            Text(it, style = AppType.bodySmall.copy(fontWeight = FontWeight.Bold), color = colors.onBackground)
+        }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
             start?.let { Text(it, style = captionStyle, color = colors.onSurfaceVariant) }
             Slider(

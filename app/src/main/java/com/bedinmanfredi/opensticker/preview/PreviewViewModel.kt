@@ -77,6 +77,11 @@ data class PreviewUiState(
     val look: StickerLook? = null,
     /** How the search for the subject of a photo went. */
     val subject: SubjectSearch = SubjectSearch.NOT_STARTED,
+    /** What went wrong when the subject could not be found, to tell it apart; null otherwise. */
+    val subjectError: String? = null,
+    /** Whether there is a change to take back, or one taken back to put again. */
+    val canUndo: Boolean = false,
+    val canRedo: Boolean = false,
     /** Loudness along the recording, for the sound track; null when the recording has no sound. */
     val waveform: List<Float>? = null,
     /** Whether the sticker takes the sound of its section. Only matters when there is a [waveform]. */
@@ -177,7 +182,32 @@ class PreviewViewModel(application: Application, savedStateHandle: SavedStateHan
      * The subject of the photo, as found and then touched up by hand: alpha only, opaque where
      * the subject is. Only ever read and changed on [drawing].
      */
+    @Volatile
     private var subjectMask: Bitmap? = null
+
+    /**
+     * The edits as they were before each change, to take changes back one by one ([undo]) and
+     * put them again ([redo]). A mask in a step is never changed again: a new stroke on the
+     * subject works on a copy.
+     */
+    private class Step(val edits: StickerEdits, val framing: Framing, val mask: Bitmap?)
+
+    private val undoSteps = ArrayDeque<Step>()
+    private val redoSteps = ArrayDeque<Step>()
+
+    /** What the last step was kept for, when changes of the same kind in a row make one step. */
+    private var lastStepKey: String? = null
+
+    /**
+     * The edits as they were when a tool was opened, to put them back if it is left with ✕, and
+     * how many steps were taken (and taken back) inside it: there ↶ and ↷ stay within the tool.
+     */
+    private var toolStart: Step? = null
+    private var toolSteps = 0
+    private var toolRedoSteps = 0
+
+    /** Whether the subject, once found, should be turned on: not if its tool was left with ✕ meanwhile. */
+    private var subjectWanted = false
 
     /** One thread at a time for the subject and the look, so neither is read while it changes. */
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -298,6 +328,12 @@ class PreviewViewModel(application: Application, savedStateHandle: SavedStateHan
         const val PICKED_SOUND_FILE = "sound_picked_"
         const val MIC_SOUND_FILE = "sound_mic_"
         const val MIN_SECTION_MS = 500L
+
+        /** How many changes can be taken back. */
+        const val MAX_STEPS = 30
+
+        /** Longest error shown when the subject cannot be found. */
+        const val ERROR_LENGTH = 120
     }
 
     /** Enlarges and moves the video or picture in the square of the sticker, following the fingers. */
@@ -311,8 +347,107 @@ class PreviewViewModel(application: Application, savedStateHandle: SavedStateHan
     }
 
     fun resetFraming() {
+        checkpoint()
         _uiState.update { if (it.busy) it else it.copy(framing = Framing()) }
         refreshLook()
+    }
+
+    /**
+     * Keeps the edits as they are now, before a change, so it can be taken back. Changes with
+     * the same [key] one after the other (typing, a slider) make a single step.
+     */
+    private fun checkpoint(key: String? = null) {
+        val state = _uiState.value
+        if (state.busy || (key != null && key == lastStepKey)) return
+        lastStepKey = key
+        undoSteps.addLast(Step(state.edits, state.framing, subjectMask))
+        if (undoSteps.size > MAX_STEPS) undoSteps.removeFirst()
+        redoSteps.clear()
+        if (toolStart != null) {
+            toolSteps = minOf(toolSteps + 1, undoSteps.size)
+            toolRedoSteps = 0
+        }
+        updateSteps()
+    }
+
+    private fun updateSteps() {
+        val inTool = toolStart != null
+        _uiState.update {
+            it.copy(
+                canUndo = if (inTool) toolSteps > 0 else undoSteps.isNotEmpty(),
+                canRedo = if (inTool) toolRedoSteps > 0 else redoSteps.isNotEmpty()
+            )
+        }
+    }
+
+    /** A tool is opened: what happens in it can be left with ✕. */
+    fun openTool() {
+        val state = _uiState.value
+        toolStart = Step(state.edits, state.framing, subjectMask)
+        toolSteps = 0
+        toolRedoSteps = 0
+        lastStepKey = null
+        updateSteps()
+    }
+
+    /** The tool is closed: with [keep] its changes stay (✓), otherwise the edits go back as they were (✕). */
+    fun closeTool(keep: Boolean) {
+        val start = toolStart ?: return
+        toolStart = null
+        lastStepKey = null
+        if (!keep) subjectWanted = false
+        if (!keep && !_uiState.value.busy) {
+            repeat(minOf(toolSteps, undoSteps.size)) { undoSteps.removeLast() }
+            redoSteps.clear()
+            restore(start)
+        } else {
+            updateSteps()
+        }
+    }
+
+    /** A finger starts moving something (the picture, the writing): the whole movement is one step. */
+    fun startGesture() {
+        checkpoint()
+    }
+
+    /** A finger starts touching up the subject: one step, and from now on a copy of the mask changes. */
+    fun startStroke() {
+        checkpoint()
+        viewModelScope.launch(drawing) { subjectMask = subjectMask?.copy(Bitmap.Config.ALPHA_8, true) }
+    }
+
+    /** Takes back the last change, whatever it was. */
+    fun undo() {
+        val state = _uiState.value
+        if (state.busy || undoSteps.isEmpty() || (toolStart != null && toolSteps == 0)) return
+        if (toolStart != null) {
+            toolSteps--
+            toolRedoSteps++
+        }
+        redoSteps.addLast(Step(state.edits, state.framing, subjectMask))
+        restore(undoSteps.removeLast())
+    }
+
+    /** Puts again the change just taken back. */
+    fun redo() {
+        val state = _uiState.value
+        if (state.busy || redoSteps.isEmpty() || (toolStart != null && toolRedoSteps == 0)) return
+        if (toolStart != null) {
+            toolRedoSteps--
+            toolSteps++
+        }
+        undoSteps.addLast(Step(state.edits, state.framing, subjectMask))
+        restore(redoSteps.removeLast())
+    }
+
+    private fun restore(step: Step) {
+        lastStepKey = null
+        _uiState.update { it.copy(edits = step.edits, framing = step.framing) }
+        updateSteps()
+        viewModelScope.launch(drawing) {
+            subjectMask = step.mask
+            refreshLook()
+        }
     }
 
     private fun refreshLook() {
@@ -338,6 +473,8 @@ class PreviewViewModel(application: Application, savedStateHandle: SavedStateHan
      * that does not fill the square is enlarged until it does, or the shape would be cut flat.
      */
     fun setShape(shape: StickerShape) {
+        if (_uiState.value.edits.shape == shape) return
+        checkpoint()
         _uiState.update {
             if (it.busy) return@update it
             val framing = if (shape != StickerShape.SQUARE && it.framing.isDefault) {
@@ -354,34 +491,59 @@ class PreviewViewModel(application: Application, savedStateHandle: SavedStateHan
     /** A line drawn by hand around what to keep, as x, y pairs in shares of the side. */
     fun setDrawn(points: List<Float>) {
         if (points.size < StickerEdits.MIN_DRAWN_POINTS * 2) return
+        checkpoint()
         edit { it.copy(shape = StickerShape.DRAWN, drawn = points) }
     }
 
-    /** Back to the plain square, to draw again. */
-    fun clearDrawn() {
-        edit { if (it.shape == StickerShape.DRAWN) it.copy(shape = StickerShape.SQUARE, drawn = emptyList()) else it }
-    }
-
-    fun setBorder(color: StickerColor?) {
+    /** A border of [color] (0xAARRGGBB), or none. [picking] when it comes from the full palette, moving. */
+    fun setBorder(color: Int?, picking: Boolean = false) {
+        if (_uiState.value.edits.border == color) return
+        checkpoint(if (picking) "borderColor" else null)
         edit { it.copy(border = color) }
     }
 
     fun setBorderWidth(width: Float) {
+        checkpoint("borderWidth")
         edit { it.copy(borderWidth = width.coerceIn(0f, 1f)) }
     }
 
     fun setText(text: String) {
+        checkpoint("text")
         edit {
             val value = text.take(StickerText.MAX_LENGTH)
             it.copy(text = (it.text ?: StickerText()).copy(text = value))
         }
     }
 
-    fun setTextColor(color: StickerColor) {
+    /** Takes the writing away. */
+    fun removeText() {
+        if (_uiState.value.edits.text == null) return
+        checkpoint()
+        edit { it.copy(text = null) }
+    }
+
+    /** The colour of the writing (0xAARRGGBB). [picking] when it comes from the full palette, moving. */
+    fun setTextColor(color: Int, picking: Boolean = false) {
+        if ((_uiState.value.edits.text?.color ?: StickerColor.WHITE.argb) == color) return
+        checkpoint(if (picking) "textColor" else null)
         edit { it.copy(text = (it.text ?: StickerText()).copy(color = color)) }
     }
 
     /** Moves the writing by shares of the side and enlarges it by [zoomChange], following the fingers. */
+    /** Moves the shape by a share of the side and makes it bigger or smaller by [zoomChange]. */
+    fun transformShape(moveX: Float, moveY: Float, zoomChange: Float) {
+        edit {
+            it.copy(
+                shapeX = (it.shapeX + moveX).coerceIn(0f, 1f),
+                shapeY = (it.shapeY + moveY).coerceIn(0f, 1f),
+                shapeScale = (it.shapeScale * zoomChange).coerceIn(
+                    StickerEdits.MIN_SHAPE_SCALE,
+                    StickerEdits.MAX_SHAPE_SCALE
+                )
+            )
+        }
+    }
+
     fun moveText(moveX: Float, moveY: Float, zoomChange: Float) {
         edit {
             val text = it.text ?: return@edit it
@@ -399,11 +561,15 @@ class PreviewViewModel(application: Application, savedStateHandle: SavedStateHan
     fun findSubject() {
         val state = _uiState.value
         if (!state.isPhoto || state.busy || state.subject == SubjectSearch.SEARCHING) return
+        subjectWanted = true
         if (state.subject == SubjectSearch.FOUND) {
-            edit { it.copy(subject = true) }
+            if (!state.edits.subject) {
+                checkpoint()
+                edit { it.copy(subject = true) }
+            }
             return
         }
-        _uiState.update { it.copy(subject = SubjectSearch.SEARCHING) }
+        _uiState.update { it.copy(subject = SubjectSearch.SEARCHING, subjectError = null) }
         viewModelScope.launch {
             val outcome = try {
                 val photo = withContext(Dispatchers.IO) { recordings.photo(file) }
@@ -421,19 +587,17 @@ class PreviewViewModel(application: Application, savedStateHandle: SavedStateHan
                 }
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                // Kept to tell the causes apart: no Play services, model not downloaded, photo not read.
+                val error = (e.javaClass.simpleName + (e.message?.let { ": $it" } ?: "")).take(ERROR_LENGTH)
+                _uiState.update { it.copy(subjectError = error) }
                 SubjectSearch.FAILED
             }
-            _uiState.update {
-                it.copy(subject = outcome, edits = it.edits.copy(subject = outcome == SubjectSearch.FOUND))
-            }
+            val turnOn = outcome == SubjectSearch.FOUND && subjectWanted
+            if (turnOn) checkpoint()
+            _uiState.update { it.copy(subject = outcome, edits = it.edits.copy(subject = turnOn)) }
             refreshLook()
         }
-    }
-
-    /** Shows the whole photo again, background included. The subject found is kept for later. */
-    fun dropSubject() {
-        edit { it.copy(subject = false) }
     }
 
     /**

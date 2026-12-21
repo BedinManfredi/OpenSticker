@@ -6,6 +6,7 @@ import android.graphics.SurfaceTexture
 import android.media.MediaPlayer
 import android.view.Surface
 import android.view.TextureView
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -45,12 +46,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -107,10 +112,33 @@ fun PreviewScreen(
     // Where the playback is, for the cursor on the strip.
     var positionMs by remember { mutableLongStateOf(0L) }
     var confirmDiscard by remember { mutableStateOf(false) }
-    // The tool whose panel is open under the sticker, and how the subject is touched up.
+    // The tool whose page is open in place of the main one, and how the subject is touched up.
     var tool by remember { mutableStateOf<EditTool?>(null) }
     var brush by remember { mutableStateOf(Brush.ERASE) }
     var brushSize by remember { mutableFloatStateOf(BRUSH_DEFAULT) }
+    val textFocus = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+    // Writing: the full palette in place of the keyboard, the finger dragging it, and the bin.
+    var textPalette by remember { mutableStateOf(false) }
+    var textDrag by remember { mutableStateOf<Offset?>(null) }
+    var binBox by remember { mutableStateOf(Rect.Zero) }
+    val binMargin = with(LocalDensity.current) { 24.dp.toPx() }
+
+    fun openTool(picked: EditTool) {
+        tool = picked
+        textPalette = false
+        viewModel.openTool()
+        if (picked == EditTool.SUBJECT) viewModel.findSubject()
+    }
+
+    fun closeTool(keep: Boolean) {
+        focusManager.clearFocus()
+        tool = null
+        textDrag = null
+        viewModel.closeTool(keep)
+    }
+    // Back closes the open tool first, keeping what was done, like its tick.
+    BackHandler(enabled = tool != null) { closeTool(keep = true) }
     val inBatch = batch.size > 1
     val idle = enabled && !state.busy
 
@@ -223,9 +251,24 @@ fun PreviewScreen(
                 .padding(Spacing.l),
             verticalArrangement = Arrangement.spacedBy(Spacing.l)
         ) {
-            ScreenHeader(title = stringResource(R.string.preview_title), onBack = onBack)
+            val open = tool
+            if (open == null) {
+                ScreenHeader(title = stringResource(R.string.preview_title), onBack = onBack) {
+                    if (!state.blackCapture) {
+                        UndoButtons(
+                            canUndo = state.canUndo,
+                            canRedo = state.canRedo,
+                            enabled = !state.busy,
+                            onUndo = viewModel::undo,
+                            onRedo = viewModel::redo
+                        )
+                    }
+                }
+            } else {
+                ToolHeader(tool = open, onCancel = { closeTool(keep = false) }, onDone = { closeTool(keep = true) })
+            }
 
-            if (inBatch) {
+            if (inBatch && open == null) {
                 BatchRow(
                     batch = batch,
                     current = viewModel.file,
@@ -241,12 +284,25 @@ fun PreviewScreen(
                 brush = brush,
                 brushSize = brushSize,
                 enabled = !state.busy,
+                maxSide = if (open == null) STICKER_SIDE else STICKER_SIDE_LARGE,
                 onTransform = viewModel::transformFraming,
+                onShapeTransform = viewModel::transformShape,
                 onDrawn = viewModel::setDrawn,
                 onBrush = { fromX, fromY, toX, toY ->
                     viewModel.brushSubject(fromX, fromY, toX, toY, brushSize, erase = brush == Brush.ERASE)
                 },
                 onMoveText = viewModel::moveText,
+                onGestureStart = viewModel::startGesture,
+                onStrokeStart = viewModel::startStroke,
+                onTextTap = {
+                    textPalette = false
+                    textFocus.requestFocus()
+                },
+                onTextSelect = { openTool(EditTool.TEXT) },
+                onTextDrag = { finger, released ->
+                    textDrag = finger
+                    if (released != null && binBox.near(released, binMargin)) viewModel.removeText()
+                },
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             ) {
                 if (state.isPhoto) {
@@ -278,7 +334,50 @@ fun PreviewScreen(
                     onKeep = viewModel::keepBlackCapture
                 )
             }
-            if (!state.blackCapture && !state.framing.isDefault) {
+            if (!state.blackCapture && open != null) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    UndoButtons(
+                        canUndo = state.canUndo,
+                        canRedo = state.canRedo,
+                        enabled = !state.busy,
+                        onUndo = viewModel::undo,
+                        onRedo = viewModel::redo
+                    )
+                }
+                when (open) {
+                    EditTool.SHAPE -> ShapeChoices(state.edits.shape, !state.busy, viewModel::setShape)
+                    EditTool.DRAW -> DrawChoices()
+                    EditTool.SUBJECT -> SubjectChoices(
+                        state = state,
+                        viewModel = viewModel,
+                        brush = brush,
+                        onBrush = { brush = it },
+                        brushSize = brushSize,
+                        onBrushSize = { brushSize = it },
+                        enabled = !state.busy
+                    )
+                    EditTool.BORDER -> BorderChoices(state.edits, viewModel)
+                    EditTool.TEXT -> {
+                        val dragging = textDrag
+                        if (dragging != null) {
+                            TextBin(over = binBox.near(dragging, binMargin), onPlaced = { binBox = it })
+                        } else {
+                            TextColors(
+                                edits = state.edits,
+                                viewModel = viewModel,
+                                palette = textPalette,
+                                onPalette = { wanted ->
+                                    textPalette = wanted
+                                    // The palette takes the place of the keyboard.
+                                    if (wanted) focusManager.clearFocus()
+                                }
+                            )
+                        }
+                        HiddenTextField(state.edits, viewModel, textFocus)
+                    }
+                }
+            }
+            if (!state.blackCapture && !state.framing.isDefault && open == null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         stringResource(R.string.preview_framing_cut),
@@ -294,31 +393,14 @@ fun PreviewScreen(
                 }
             }
 
-            if (!state.blackCapture) {
+            // While a tool is open only its page shows: the rest comes back with ✕ or ✓.
+            if (!state.blackCapture && open == null) {
                 EditToolRow(
                     tools = if (state.isPhoto) EditTool.entries else EditTool.entries - EditTool.SUBJECT,
-                    selected = tool,
                     edits = state.edits,
                     enabled = !state.busy,
-                    onSelect = { picked ->
-                        tool = if (tool == picked) null else picked
-                        val firstSubject = tool == EditTool.SUBJECT && state.subject == SubjectSearch.NOT_STARTED
-                        if (firstSubject) viewModel.findSubject()
-                    }
+                    onSelect = ::openTool
                 )
-                tool?.let { open ->
-                    EditPanel(
-                        tool = open,
-                        state = state,
-                        viewModel = viewModel,
-                        brush = brush,
-                        onBrush = { brush = it },
-                        brushSize = brushSize,
-                        onBrushSize = { brushSize = it },
-                        enabled = !state.busy,
-                        onDone = { tool = null }
-                    )
-                }
                 if (!state.isPhoto) SectionRange(state, viewModel, positionMs)
                 SoundSection(state, viewModel)
             }
@@ -329,7 +411,7 @@ fun PreviewScreen(
                 AppCard { Text(message.resolve(), style = AppType.bodySmall, color = colors.onBackground) }
             }
 
-            if (!state.blackCapture) {
+            if (!state.blackCapture && open == null) {
                 PackRow(pack = state.pack, enabled = idle, onChange = viewModel::choosePack)
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {

@@ -67,10 +67,15 @@ Sfondo scurito, componente illuminato con anello `primary`, scheda `surface` (ra
 ## Strumenti di modifica
 
 - **Strumento** (`ToolButton`): cerchio da 48 dp `surface` con bordo `outline` e icona, nome sotto (12 sp, grassetto). Aperto: fondo `primaryContainer`, bordo e testo `accent`. Un pallino `primary` in alto a destra quando quello che fa è in uso sullo sticker.
-- **Pannello**: card `surface` sotto la riga degli strumenti, titolo + "Fatto" (azione a testo) che lo chiude.
-- **Colore** (`ColorSwatch`): cerchio pieno del colore con bordo `outline`; scelto, anello `accent` attorno. "Nessuno" è un cerchio vuoto barrato in `danger`.
-- **Cursore** (`LabeledSlider`): titolo sopra, parole agli estremi, binario `primary` / `outline`.
-- I colori di contorno e scritta (bianco, nero `#111111`, giallo `#FFD43B`, rosso `#FF5A5F`, blu `#2347FF`) sono dello sticker, non dell'interfaccia: stanno in `StickerColor`.
+- **Pagina dello strumento**: in alto `ToolHeader` (✕ a sinistra, nome dello strumento al centro, spunta a destra: cerchio 44 dp `primary`, icona `onPrimary`), sotto lo sticker grande (max 380 dp), ↶ ↷ a destra, poi le scelte. Niente card: le scelte stanno sullo sfondo della pagina.
+- **Forma** (`ShapeTile`): riquadro alto 72 dp (raggio 12) con la sagoma, il nome sotto; tre per riga. Sullo sticker la forma ha il contorno tratteggiato `primary` e quattro maniglie tonde bianche bordate `primary`.
+- **Scelta grande** (`BigChoice`): due per riga, alte 52 dp con icona e nome; scelta piena `onBackground`, altrimenti `surface` con bordo.
+- **Icona tonda** (`RoundIcon`): cerchio 40 dp `surface` con bordo `outline`; spenta, icona `outline`. Così sono ↶ ↷ (`UndoButtons`).
+- **Cestino della scritta** (`TextBin`): cerchio 64 dp `danger` con cestino bianco, 76 dp quando la scritta ci passa sopra.
+- **Colore** (`ColorSwatch`): cerchio pieno del colore con bordo `outline`; scelto, anello `accent` attorno. "Nessuno" è un cerchio vuoto barrato in `danger`. «Altro» (`OtherColorSwatch`) è un cerchio arcobaleno con un "+" bianco al centro, o il colore scelto dalla tavolozza.
+- **Tavolozza** (`ColorSpectrum`): rettangolo alto 120 dp (raggio 12), arcobaleno da sinistra a destra, più chiaro in alto e più scuro in basso; il punto scelto è un cerchio del colore con bordo bianco.
+- **Cursore** (`LabeledSlider`): titolo sopra (facoltativo), parole agli estremi, binario `primary` / `outline`.
+- I colori principali di contorno e scritta (bianco, nero `#111111`, giallo `#FFD43B`, rosso `#FF5A5F`, blu `#2347FF`) sono dello sticker, non dell'interfaccia: stanno in `StickerColor`. Dalla tavolozza si può scegliere qualsiasi altro colore.
 
 ## Overlay di selezione
 

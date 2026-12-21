@@ -2,6 +2,19 @@
 
 _Ultimo aggiornamento: 21/12/2026_
 
+## Modificare lo sticker: una pagina per ogni strumento (21/12/2026)
+
+Dopo la prova della 0.1.98 e gli esempi di altre app (sezioni "Esempi da altre app", "Come si arriva agli strumenti", "Dove mettere gli strumenti" e "Le pagine degli strumenti" sulla tela), Manfredi ha scelto la riga A e le pagine degli strumenti (21/12/2026). Compilato dalla Action, **mai provato su un telefono**.
+- Pagina principale: la riga dei cinque strumenti subito sotto lo sticker, sopra la striscia; ↶ ↷ in alto a destra accanto al titolo. Niente barre in fondo (non piacciono a Manfredi).
+- Ogni strumento apre la sua pagina: in alto ✕ (lascia tutto com'era all'apertura), il nome, ✓ (tiene e torna); lo sticker grande (fino a 380 dp, la stessa vista, quindi il video continua); ↶ ↷ sotto lo sticker, che dentro lo strumento tornano indietro solo fino all'apertura; le scelte sotto. Il tasto indietro fa come ✓.
+- Forma: sei forme grandi col nome. La forma si sposta col dito, si ingrandisce con due dita o tirando un angolo (maniglie sullo sticker). Nuovo in `StickerEdits`: `shapeX`, `shapeY`, `shapeScale`. Col quadrato le dita spostano e ingrandiscono la foto.
+- Contorno e Scritta: i colori principali più «Altro», che apre la tavolozza con tutti i colori (`ColorSpectrum`). I colori ora sono numeri ARGB, non più solo `StickerColor`. Bordo della scritta bianco se la scritta è scura.
+- Scritta: trascinandola compare il cestino sotto lo sticker; lasciata lì sopra sparisce. «Altro» abbassa la tastiera; toccando lo sticker torna.
+- Soggetto: controllato il codice, ogni esito ha un messaggio, ma nella 0.1.98 stava nel pannello sotto gli strumenti, forse fuori schermo; e mentre cercava lo sticker restava uguale. Ora "Cerco il soggetto…" con la rotellina sta sopra lo sticker, e se non riesce sotto c'è anche il dettaglio dell'errore (resta sul telefono, non va a Sentry). Si cerca a ogni apertura della pagina se prima non aveva trovato niente. La causa del "non rileva nulla" non è ancora trovata: serve la prova sul telefono.
+- Tolto da questa versione rispetto a prima: il pannello e la barra leggera; restano ↶ ↷ (fino a 30 passi) e il tocco sulla scritta dalla pagina principale.
+
+Da controllare sul telefono: Soggetto su una foto con una persona o un animale (cosa compare e quanto ci mette); ✕ dopo varie modifiche in uno strumento (deve tornare tutto com'era); spostare e ingrandire cuore e stella, anche dagli angoli, e che lo sticker in WhatsApp esca uguale; «Altro» per contorno e scritta; cestino della scritta; il video che continua aprendo e chiudendo uno strumento; la tastiera in Scritta.
+
 ## Modificare lo sticker (21/12/2026)
 
 Mockup "Modificare lo sticker: forma, soggetto, contorno, scritta" confermati il 21/12/2026 (strumenti subito nell'anteprima, senza pagina a parte). Nell'anteprima, sotto lo sticker, c'è una riga di strumenti; toccandone uno si apre il suo pannello, "Fatto" lo chiude, un pallino blu segna quelli in uso. Si possono usare insieme. Dettagli in `docs/dev/STICKER_WHATSAPP.md`. Versione 0.1.98 (APK da 4,4 MB: 1,2 MB in più per ML Kit). Compilato dalla Action, **mai provato su un telefono**.
