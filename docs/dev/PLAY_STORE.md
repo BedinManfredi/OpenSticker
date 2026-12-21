@@ -13,6 +13,9 @@ Requisiti di Google controllati il 21/12/2026. Cambiano spesso: ricontrollarli p
 - **Sentry solo fino al lancio.** Resta nella versione GitHub finché l'app non è pubblicata; la versione Play non lo ha mai, così l'app su Play non usa internet e non raccoglie dati. Al lancio sparisce del tutto.
 - **Account personale** Google Play, ancora da aprire.
 - **12 tester**: Manfredi li trova.
+- **Gratis per sempre**, senza pubblicità né acquisti: su Play si dichiara non commerciante (21/12/2026).
+- **Codice: tutti i diritti riservati** (`LICENSE`), pubblico solo da leggere (21/12/2026).
+- **Email di contatto**: un indirizzo nuovo, comune a tutte le app di Manfredi; da inserire in `PRIVACY*.md` e `TERMS*.md` al posto del segnaposto.
 
 ## 1. Account sviluppatore
 
@@ -101,7 +104,7 @@ Ogni volta che cambia cosa esce dal telefono (un servizio nuovo, un permesso nuo
 | Pubblico di destinazione | 13 anni e più. L'app non è pensata per bambini (così non si applicano le norme Famiglie). |
 | App di notizie, governo, finanza, salute | No. |
 | Sicurezza dei dati | La variante `play` non ha Sentry né internet; gli arresti li raccoglie la console di Play (Android vitals) e non vanno dichiarati. "Soggetto" usa ML Kit attraverso Google Play services: la foto resta sul telefono, ma i termini di ML Kit dicono che manda a Google dati tecnici (prestazioni, uso, errori, informazioni sul dispositivo), cifrati con HTTPS e non passati a terzi. La pagina di Google per il modulo ([ML Kit data disclosure](https://developers.google.com/ml-kit/android-data-disclosure)) non nomina "Subject Segmentation". Scelta prudente: dichiarare **raccolti** "Info e prestazioni dell'app → Log degli arresti e Diagnostica" e "ID dispositivo o altri ID", scopo "Analisi" e "Funzionalità dell'app", **non condivisi**, **cifrati in transito**, raccolta **obbligatoria** (non si può spegnere), nessuna cancellazione su richiesta (li tiene Google). Ricontrollare la pagina prima di compilare. |
-| Stato di commerciante (Unione europea) | Obbligatorio per pubblicare nell'UE. Se l'app resta gratis, senza pubblicità né acquisti, Manfredi si dichiara **non commerciante**: su Play non compaiono indirizzo e telefono, e compare che i diritti dei consumatori UE verso di lui non si applicano. Se un giorno l'app guadagna, va cambiato in commerciante (con indirizzo, telefono e iscrizione pubblici). |
+| Stato di commerciante (Unione europea) | Obbligatorio per pubblicare nell'UE. Deciso il 21/12/2026: l'app resta gratis, senza pubblicità né acquisti, quindi Manfredi si dichiara **non commerciante**: su Play non compaiono indirizzo e telefono, e compare che i diritti dei consumatori UE verso di lui non si applicano. Se un giorno l'app guadagna, va cambiato in commerciante (con indirizzo, telefono e iscrizione pubblici). |
 | Servizi in primo piano | Tipo `mediaProjection`. Descrizione: l'utente avvia la registrazione di un'area dello schermo dalla cornice o dal riquadro della tendina; il servizio resta attivo solo mentre registra o cerca le aree, con notifica e pulsante per fermare. Serve un **video breve** (link YouTube non in elenco o Drive) che mostra avvio, registrazione e stop: lo gira Manfredi. |
 | Permessi sensibili | `SYSTEM_ALERT_WINDOW` e `RECORD_AUDIO` non hanno moduli propri, ma devono essere spiegati nell'informativa e nella descrizione. `<queries>` è limitato ai pacchetti di WhatsApp (niente `QUERY_ALL_PACKAGES`). |
 
