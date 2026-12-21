@@ -8,7 +8,7 @@ Requisiti di Google controllati il 21/12/2026. Cambiano spesso: ricontrollarli p
 
 - **Solo Play Store dopo il lancio.** Fino al lancio resta tutto com'è (Release GitHub e avviso di versione nuova). Il giorno del lancio spariscono il download dell'APK da GitHub e l'avviso (vedi [Giorno del lancio](#giorno-del-lancio)). Il codice resta pubblico.
 - **Tutto il mondo**, non solo l'Italia.
-- **Quante più lingue possibile** (elenco proposto sotto, da confermare).
+- **Quante più lingue possibile**: le 12 elencate sotto, confermate.
 - **Tour completo ed esaustivo** prima del lancio.
 - **Sentry solo fino al lancio.** Resta nella versione GitHub finché l'app non è pubblicata; la versione Play non lo ha mai, così l'app su Play non usa internet e non raccoglie dati. Al lancio sparisce del tutto.
 - **Account personale** Google Play, ancora da aprire.
@@ -45,7 +45,7 @@ Se invece la chiave la genera Google, chi ha la versione GitHub deve disinstalla
 
 Oggi: italiano e inglese (~290 testi in `strings.xml`). Chi ha il telefono in un'altra lingua vede l'inglese.
 
-Proposta, che copre gran parte degli utenti di WhatsApp: inglese, italiano, spagnolo, portoghese (Brasile), francese, tedesco, russo, turco, arabo, hindi, indonesiano, urdu.
+Confermate il 21/12/2026, coprono gran parte degli utenti di WhatsApp: inglese, italiano, spagnolo, portoghese (Brasile), francese, tedesco, russo, turco, arabo, hindi, indonesiano, urdu.
 
 - Traduzioni fatte da Claude, non rilette da madrelingua: annotarlo in `STATO.md`.
 - Stesse lingue per i testi della scheda dello store.
@@ -118,7 +118,7 @@ Da fare nel commit che precede il primo rilascio in produzione:
 
 - [ ] Account sviluppatore aperto
 - [x] Decisione su Sentry (solo fino al lancio, mai nella versione Play)
-- [ ] Lingue confermate
+- [x] Lingue confermate
 - [ ] Codice pronto (tabella del punto 2)
 - [ ] Informativa privacy pubblicata
 - [ ] Testi e grafica della scheda

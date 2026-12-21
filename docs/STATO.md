@@ -4,7 +4,7 @@ _Ultimo aggiornamento: 21/12/2026_
 
 ## Play Store (21/12/2026)
 
-Deciso di pubblicare su Google Play, in tutto il mondo e in più lingue; dopo il lancio solo da lì. Procedura, decisioni e stato in `docs/dev/PLAY_STORE.md`. Bozze pronte: testi della scheda in `docs/store/SCHEDA.md` (italiano e inglese), informativa privacy in `PRIVACY.md` e `PRIVACY.it.md`. Nessuna modifica al codice ancora. Sentry resta solo nella versione GitHub fino al lancio; la versione Play non lo ha. Da decidere: elenco delle lingue, testi della scheda. Manfredi deve aprire l'account sviluppatore.
+Deciso di pubblicare su Google Play, in tutto il mondo e in più lingue; dopo il lancio solo da lì. Procedura, decisioni e stato in `docs/dev/PLAY_STORE.md`. Bozze pronte: testi della scheda in `docs/store/SCHEDA.md` (italiano e inglese), informativa privacy in `PRIVACY.md` e `PRIVACY.it.md`. Nessuna modifica al codice ancora. Sentry resta solo nella versione GitHub fino al lancio; la versione Play non lo ha. Lingue confermate (12, con arabo e urdu). Da approvare: testi della scheda. Manfredi deve aprire l'account sviluppatore.
 
 ## Fatto e verificato sul telefono
 
