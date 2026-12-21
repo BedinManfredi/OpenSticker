@@ -68,10 +68,10 @@ import com.bedinmanfredi.opensticker.sticker.Framing
 import com.bedinmanfredi.opensticker.sticker.StickerMaker
 import com.bedinmanfredi.opensticker.sticker.StickerPack
 import com.bedinmanfredi.opensticker.sticker.StickerPackRepository
-import com.bedinmanfredi.opensticker.ui.components.LeftToRight
 import com.bedinmanfredi.opensticker.ui.components.AppCard
 import com.bedinmanfredi.opensticker.ui.components.AppDialog
 import com.bedinmanfredi.opensticker.ui.components.FileImage
+import com.bedinmanfredi.opensticker.ui.components.LeftToRight
 import com.bedinmanfredi.opensticker.ui.components.ListRow
 import com.bedinmanfredi.opensticker.ui.components.PrimaryButton
 import com.bedinmanfredi.opensticker.ui.components.ProgressBar

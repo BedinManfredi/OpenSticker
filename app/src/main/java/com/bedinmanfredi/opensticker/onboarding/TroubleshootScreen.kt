@@ -36,8 +36,16 @@ fun TroubleshootScreen(counter: String, onDone: () -> Unit) {
                         style = AppType.bodySmall.copy(fontWeight = FontWeight.Bold),
                         color = colors.onSurfaceVariant
                     )
-                    Text(stringResource(R.string.tour_help_title), style = AppType.headline, color = colors.onBackground)
-                    Text(stringResource(R.string.tour_help_intro), style = AppType.body, color = colors.onSurfaceVariant)
+                    Text(
+                        stringResource(R.string.tour_help_title),
+                        style = AppType.headline,
+                        color = colors.onBackground
+                    )
+                    Text(
+                        stringResource(R.string.tour_help_intro),
+                        style = AppType.body,
+                        color = colors.onSurfaceVariant
+                    )
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
                     Explanation(
