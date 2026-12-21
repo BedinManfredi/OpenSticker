@@ -4,7 +4,7 @@ _Ultimo aggiornamento: 21/12/2026_
 
 ## Modificare lo sticker: una pagina per ogni strumento (21/12/2026)
 
-Dopo la prova della 0.1.98 e gli esempi di altre app (sezioni "Esempi da altre app", "Come si arriva agli strumenti", "Dove mettere gli strumenti" e "Le pagine degli strumenti" sulla tela), Manfredi ha scelto la riga A e le pagine degli strumenti (21/12/2026). Compilato dalla Action, **mai provato su un telefono**.
+Dopo la prova della 0.1.98 e gli esempi di altre app (sezioni "Esempi da altre app", "Come si arriva agli strumenti", "Dove mettere gli strumenti" e "Le pagine degli strumenti" sulla tela), Manfredi ha scelto la riga A e le pagine degli strumenti (21/12/2026). Versione 0.1.101 (APK 4,4 MB). Compilato dalla Action, **mai provato su un telefono**.
 - Pagina principale: la riga dei cinque strumenti subito sotto lo sticker, sopra la striscia; ↶ ↷ in alto a destra accanto al titolo. Niente barre in fondo (non piacciono a Manfredi).
 - Ogni strumento apre la sua pagina: in alto ✕ (lascia tutto com'era all'apertura), il nome, ✓ (tiene e torna); lo sticker grande (fino a 380 dp, la stessa vista, quindi il video continua); ↶ ↷ sotto lo sticker, che dentro lo strumento tornano indietro solo fino all'apertura; le scelte sotto. Il tasto indietro fa come ✓.
 - Forma: sei forme grandi col nome. La forma si sposta col dito, si ingrandisce con due dita o tirando un angolo (maniglie sullo sticker). Nuovo in `StickerEdits`: `shapeX`, `shapeY`, `shapeScale`. Col quadrato le dita spostano e ingrandiscono la foto.
