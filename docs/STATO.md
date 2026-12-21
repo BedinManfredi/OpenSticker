@@ -9,7 +9,7 @@ Deciso di pubblicare su Google Play, in tutto il mondo e in più lingue; dopo il
 - **Due varianti**: `github` (l'APK di sempre, con avviso di versione nuova e Sentry) e `play` (`.aab` senza internet). La Release ora contiene anche `OpenSticker-play.aab`.
 - **R8 acceso**: app più piccola, ma è il cambiamento più rischioso. Da controllare: tutto il giro (cornice, Auto, registrazione, foto, anteprima con suono, crea sticker, aggiungi a WhatsApp, Crea da galleria, tour), perché R8 può rompere cose che compilano bene.
 - **10 lingue nuove**: spagnolo, portoghese, francese, tedesco, russo, turco, arabo, hindi, indonesiano, urdu. Tradotte da Claude, non rilette da madrelingua. Da Android 13 la lingua dell'app si sceglie anche da Impostazioni → App → OpenSticker → Lingua. Arabo e urdu per ora restano con l'interfaccia da sinistra a destra (il giro destra-sinistra va prima disegnato).
-- Da controllare anche: dimensione del nuovo APK rispetto ai ~20 MB di prima; con il telefono in spagnolo o tedesco che i testi più lunghi non escano dai pulsanti e dalla barra della cornice. Sentry resta solo nella versione GitHub fino al lancio; la versione Play non lo ha. Lingue confermate (12, con arabo e urdu). Da approvare: testi della scheda. Manfredi deve aprire l'account sviluppatore.
+- APK da 20,5 MB a 3,2 MB (versione 0.1.93). Da controllare anche: con il telefono in spagnolo o tedesco che i testi più lunghi non escano dai pulsanti e dalla barra della cornice. Sentry resta solo nella versione GitHub fino al lancio; la versione Play non lo ha. Lingue confermate (12, con arabo e urdu). Da approvare: testi della scheda. Manfredi deve aprire l'account sviluppatore.
 
 ## Fatto e verificato sul telefono
 
