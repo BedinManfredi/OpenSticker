@@ -54,6 +54,9 @@ Radice: `com.bedinmanfredi.opensticker`
 | `recording/PlaybackAudioEncoder.kt` | Audio in riproduzione sul telefono (non il microfono) → AAC, scritto nello stesso MP4 dal recorder |
 | `preview/SoundControls.kt`, `MicRecorder.kt` | Traccia audio dell'anteprima (suono della registrazione, oppure onda ingrandita di un suono portato dall'utente), pannello "Cambia suono", registrazione col microfono |
 | `preview/NewStickerActivity.kt`, `NewStickerScreen.kt` | "Crea da galleria": anteprima ancora vuota; il video o la foto scelti vengono copiati tra le registrazioni (`RecordingRepository.importMedia`) e si apre l'anteprima normale |
+| `preview/StickerEditor.kt` | Strumenti sotto lo sticker nell'anteprima: Forma, A mano, Soggetto (solo foto), Contorno, Scritta. Il riquadro dello sticker (`StickerSquare`) mostra il risultato com'è e, a seconda dello strumento aperto, il dito disegna la forma, ritocca il soggetto o sposta la scritta |
+| `sticker/StickerEdits.kt`, `StickerLook.kt` | Modifiche dello sticker (forma, linea a mano, soggetto, contorno, scritta) e il loro disegno a 512×512: maschera, contorno e scritta, fatti una volta e posati su ogni fotogramma. Gli stessi disegni servono all'anteprima e a `StickerMaker`, così coincidono |
+| `sticker/SubjectFinder.kt` | Trova il soggetto di una foto con ML Kit (attraverso Google Play services) |
 | `sticker/Framing.kt` | Inquadratura dello sticker: ingrandimento e spostamento del video o della foto nel quadrato; usata uguale dall'anteprima (texture del video, immagine) e da `StickerMaker` |
 | `sticker/RecordingAudio.kt` | Legge la traccia audio di una registrazione: onda per l'anteprima, campioni del tratto per lo sticker |
 | `sticker/StickerSound.kt`, `OggOpus.kt` | Suono dello sticker: Opus mono in un file Ogg `.opus` (vedi STICKER_WHATSAPP.md) |
@@ -71,7 +74,7 @@ Radice: `com.bedinmanfredi.opensticker`
 | `data/UpdateRepository.kt` | Controllo dell'ultima Release su GitHub (provvisorio, vedi RELEASE.md) |
 | `data/SettingsRepository.kt` | Preferenze in DataStore: tema, primo avvio completato, tour completato, ultimo pacchetto usato |
 | `ui/UiText.kt` | Messaggio per l'utente come risorsa |
-| `ui/components/` | Componenti riutilizzabili: `Buttons.kt` (primario, secondario, testo, pallino), `Surfaces.kt` (card, intestazione di sezione, riga), `Controls.kt` (icona-azione, intestazione di schermata, selettore a segmenti, avanzamento), `FileImage.kt` (miniature caricate fuori dal thread principale), `Spotlight.kt` (scheda del tour con elemento illuminato), `Dialog.kt` (pop-up, anche con campo di testo), `BottomBar.kt` (barra delle sezioni) |
+| `ui/components/` | Componenti riutilizzabili: `Buttons.kt` (primario, secondario, testo, pallino), `Surfaces.kt` (card, intestazione di sezione, riga), `Controls.kt` (icona-azione, intestazione di schermata, selettore a segmenti, avanzamento), `FileImage.kt` (miniature caricate fuori dal thread principale), `Spotlight.kt` (scheda del tour con elemento illuminato), `Dialog.kt` (pop-up, anche con campo di testo), `BottomBar.kt` (barra delle sezioni), `EditControls.kt` (strumento tondo, colore da scegliere, cursore con titolo) |
 | `ui/theme/Color.kt`, `Type.kt`, `Dimens.kt`, `Theme.kt` | Token del design system: palette chiara/scura (`AppTheme.colors`), stili di testo Manrope (`AppType`), `Spacing`, `AppShapes`, `Sizes`. Gli stessi valori alimentano anche il tema Material. `AppTheme.kt`: `AppTheme`, radice di ogni activity, applica il tema scelto nelle impostazioni |
 
 Testi: `res/values/strings.xml` (inglese, riserva) e `res/values-it/strings.xml` (italiano).
@@ -80,6 +83,7 @@ Testi: `res/values/strings.xml` (inglese, riserva) e `res/values-it/strings.xml`
 
 - `lifecycle-viewmodel-compose`: ViewModel nelle schermate Compose.
 - `datastore-preferences`: preferenze dell'utente (tema).
+- `play-services-mlkit-subject-segmentation` (ML Kit, beta) e `play-services-base`: "Soggetto" toglie lo sfondo dalle foto. Il modello non sta nell'APK: lo scarica Google Play services la prima volta (`ModuleInstall`), quindi l'app resta leggera e senza codice nativo suo. Senza Play services o senza rete la prima volta, "Soggetto" dice che non riesce e il resto funziona. Scelta di Manfredi il 21/12/2026: solo sulle foto, non sui video (andrebbe rifatto su ogni fotogramma).
 
 ## Regole
 

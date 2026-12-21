@@ -23,6 +23,18 @@ Dato reale (build-1): clip di 8,5 s → 421 KB a 10 fps.
 
 `OPTION_CLOSEST` decodifica dall'ultimo keyframe a ogni richiesta: l'encoder registra con un keyframe al secondo. Se la generazione risultasse lenta, è il primo punto da ottimizzare (decodifica sequenziale con `MediaCodec`).
 
+## Modifiche: forma, soggetto, contorno, scritta
+
+Nell'anteprima, sotto lo sticker, ci sono gli strumenti (mockup "Modificare lo sticker", confermati il 21/12/2026):
+
+- **Forma**: quadrato (com'era prima), arrotondato, cerchio, cuore, stella, fumetto. La prima volta che si sceglie una forma, se il video o la foto non riempiono il quadrato vengono ingranditi finché lo riempiono.
+- **A mano**: una linea disegnata col dito, chiusa da sola al rilascio. Va salvata nelle coordinate del contenuto (prima che si rimpicciolisca per il contorno).
+- **Soggetto** (solo foto): ML Kit trova la persona, l'animale o l'oggetto; poi si ritocca col dito ("Cancella" / "Rimetti"). La maschera è grande quanto la foto (al massimo 1024 di lato) e vive nel `PreviewViewModel`.
+- **Contorno**: bordo bianco, nero, giallo o blu, spessore da 1% a 4% del lato. Il contenuto si rimpicciolisce un poco perché il bordo stia dentro i 512×512.
+- **Scritta**: una riga (max 40 caratteri), Manrope ExtraBold, con bordo nero (bianco se la scritta è nera); si trascina e si ingrandisce con le dita.
+
+Come si disegna (`StickerLook`): la maschera (forma ∩ video/foto ∩ soggetto), il contorno (la maschera allargata stampandola 48 volte attorno a sé nel colore scelto) e la scritta si fanno una volta sola; su ogni fotogramma si posa il contorno, poi il fotogramma tagliato dalla maschera (DST_IN), poi la scritta. L'anteprima usa gli stessi disegni a 512 px (maschera su un livello a parte con `BlendMode.DstIn`), quindi quello che si vede è quello che esce. Con le parti trasparenti il WebP pesa un po' di più: se uno sticker non sta nei 500 KB, scendono fps e qualità come sempre.
+
 ## Sticker fermi (da foto)
 
 Il pulsante foto dell'overlay salva un PNG dell'area; "Crea sticker" lo adatta e lo centra su una tela trasparente 512×512 e lo salva in WebP sotto i 100 KB (limite WhatsApp per gli sticker fermi), provando qualità da 90 a 20.

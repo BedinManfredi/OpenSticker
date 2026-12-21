@@ -90,7 +90,7 @@ Obbligatoria: l'app usa `RECORD_AUDIO`. File `PRIVACY.md` (inglese) e `PRIVACY.i
 | Classificazione dei contenuti (IARC) | Categoria "Utilità/strumenti". Niente violenza, sesso, gioco d'azzardo, nessuna interazione tra utenti, nessun contenuto condiviso con altri dall'app. |
 | Pubblico di destinazione | 13 anni e più. L'app non è pensata per bambini (così non si applicano le norme Famiglie). |
 | App di notizie, governo, finanza, salute | No. |
-| Sicurezza dei dati | Nessun dato raccolto, nessun dato condiviso (la variante `play` non ha Sentry né internet). Gli arresti li raccoglie la console di Play (Android vitals). |
+| Sicurezza dei dati | Nessun dato raccolto, nessun dato condiviso (la variante `play` non ha Sentry né internet). Gli arresti li raccoglie la console di Play (Android vitals). "Soggetto" usa ML Kit attraverso Google Play services: la foto resta sul telefono, ma Google dichiara che Play services può inviare dati d'uso della libreria. **Da ricontrollare** sulla pagina di ML Kit dedicata al modulo Sicurezza dei dati prima di compilarlo. |
 | Servizi in primo piano | Tipo `mediaProjection`. Descrizione: l'utente avvia la registrazione di un'area dello schermo dalla cornice o dal riquadro della tendina; il servizio resta attivo solo mentre registra o cerca le aree, con notifica e pulsante per fermare. Serve un **video breve** (link YouTube non in elenco o Drive) che mostra avvio, registrazione e stop: lo gira Manfredi. |
 | Permessi sensibili | `SYSTEM_ALERT_WINDOW` e `RECORD_AUDIO` non hanno moduli propri, ma devono essere spiegati nell'informativa e nella descrizione. `<queries>` è limitato ai pacchetti di WhatsApp (niente `QUERY_ALL_PACKAGES`). |
 

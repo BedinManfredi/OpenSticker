@@ -64,6 +64,14 @@ Etichetta "Passo N di 3" + tre segmenti (pieni `primary` fino al passo corrente,
 
 Sfondo scurito, componente illuminato con anello `primary`, scheda `surface` (raggio 12) con titolo, testo, contatore "N di M", "Salta" (testo) e "Avanti" (primario).
 
+## Strumenti di modifica
+
+- **Strumento** (`ToolButton`): cerchio da 48 dp `surface` con bordo `outline` e icona, nome sotto (12 sp, grassetto). Aperto: fondo `primaryContainer`, bordo e testo `accent`. Un pallino `primary` in alto a destra quando quello che fa è in uso sullo sticker.
+- **Pannello**: card `surface` sotto la riga degli strumenti, titolo + "Fatto" (azione a testo) che lo chiude.
+- **Colore** (`ColorSwatch`): cerchio pieno del colore con bordo `outline`; scelto, anello `accent` attorno. "Nessuno" è un cerchio vuoto barrato in `danger`.
+- **Cursore** (`LabeledSlider`): titolo sopra, parole agli estremi, binario `primary` / `outline`.
+- I colori di contorno e scritta (bianco, nero `#111111`, giallo `#FFD43B`, rosso `#FF5A5F`, blu `#2347FF`) sono dello sticker, non dell'interfaccia: stanno in `StickerColor`.
+
 ## Overlay di selezione
 
 - **Barra unica** scura (raggio 8) con bordo da 3 dp del colore della cornice (`primary` mentre si sceglie, `recording` mentre si registra) e sopra una linguetta dello stesso colore con il nome dell'app, così si vede anche sulle app in tema scuro e si capisce che comanda la cornice. Icone a linea, ciascuna 44–48 dp: sposta · auto · foto · registra/ferma · chiudi. Lo stesso bordo ce l'hanno la maniglia per spostare e la barra di Auto (con la sua linguetta). "Foto" è nascosto durante la registrazione. "Auto" è nascosto durante la registrazione.

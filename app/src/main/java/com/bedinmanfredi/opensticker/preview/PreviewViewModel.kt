@@ -2,8 +2,14 @@ package com.bedinmanfredi.opensticker.preview
 
 import android.app.Application
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.Typeface
 import android.net.Uri
 import android.provider.OpenableColumns
+import androidx.core.content.res.ResourcesCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
@@ -13,15 +19,24 @@ import com.bedinmanfredi.opensticker.data.SettingsRepository
 import com.bedinmanfredi.opensticker.sticker.Framing
 import com.bedinmanfredi.opensticker.sticker.LoopDetector
 import com.bedinmanfredi.opensticker.sticker.RecordingAudio
+import com.bedinmanfredi.opensticker.sticker.StickerColor
+import com.bedinmanfredi.opensticker.sticker.StickerEdits
 import com.bedinmanfredi.opensticker.sticker.StickerException
+import com.bedinmanfredi.opensticker.sticker.StickerLook
 import com.bedinmanfredi.opensticker.sticker.StickerMaker
 import com.bedinmanfredi.opensticker.sticker.StickerPack
 import com.bedinmanfredi.opensticker.sticker.StickerPackRepository
+import com.bedinmanfredi.opensticker.sticker.StickerShape
 import com.bedinmanfredi.opensticker.sticker.StickerSound
+import com.bedinmanfredi.opensticker.sticker.StickerText
+import com.bedinmanfredi.opensticker.sticker.SubjectFinder
 import com.bedinmanfredi.opensticker.ui.UiText
 import java.io.File
+import kotlin.math.max
 import kotlin.math.min
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -56,6 +71,12 @@ data class PreviewUiState(
     val framing: Framing = Framing(),
     /** Width over height of the video or picture. */
     val mediaAspect: Float = 1f,
+    /** Shape, subject, border and writing of the sticker. */
+    val edits: StickerEdits = StickerEdits(),
+    /** [edits] drawn, for the preview; null while they change nothing. */
+    val look: StickerLook? = null,
+    /** How the search for the subject of a photo went. */
+    val subject: SubjectSearch = SubjectSearch.NOT_STARTED,
     /** Loudness along the recording, for the sound track; null when the recording has no sound. */
     val waveform: List<Float>? = null,
     /** Whether the sticker takes the sound of its section. Only matters when there is a [waveform]. */
@@ -118,6 +139,9 @@ data class PreviewUiState(
         get() = customSound?.let { soundStartMs.coerceIn(0L, (it.durationMs - customLengthMs).coerceAtLeast(0L)) } ?: 0L
 }
 
+/** Where the search for the subject of a photo is. */
+enum class SubjectSearch { NOT_STARTED, SEARCHING, FOUND, NOTHING, FAILED }
+
 /** [name] is the file name, or null for a microphone take. [peaks] holds one loudness value every [peakStepMs]. */
 class CustomSound(val file: File, val name: String?, val durationMs: Long, val peaks: List<Float>, val peakStepMs: Long)
 
@@ -142,6 +166,26 @@ class PreviewViewModel(application: Application, savedStateHandle: SavedStateHan
 
     private val isPhoto = recordings.isPhoto(file)
 
+    /** Font of the writing on the sticker, the app's own. */
+    private val typeface: Typeface? = try {
+        ResourcesCompat.getFont(application, R.font.manrope_extrabold)
+    } catch (_: Exception) {
+        null
+    }
+
+    /**
+     * The subject of the photo, as found and then touched up by hand: alpha only, opaque where
+     * the subject is. Only ever read and changed on [drawing].
+     */
+    private var subjectMask: Bitmap? = null
+
+    /** One thread at a time for the subject and the look, so neither is read while it changes. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val drawing = Dispatchers.Default.limitedParallelism(1)
+
+    /** Bumped whenever the look must be drawn again; only the latest request is drawn. */
+    private val lookRequests = MutableStateFlow(0L)
+
     init {
         val durationMs = recordings.durationMs(file)
         val windowMs = min(durationMs, StickerMaker.MAX_DURATION_MS)
@@ -160,6 +204,10 @@ class PreviewViewModel(application: Application, savedStateHandle: SavedStateHan
         viewModelScope.launch {
             val aspect = withContext(Dispatchers.IO) { recordings.aspect(file) }
             _uiState.update { it.copy(mediaAspect = aspect) }
+            refreshLook()
+        }
+        viewModelScope.launch(drawing) {
+            lookRequests.collect { drawLook() }
         }
         if (savedStateHandle.get<Boolean>(PreviewActivity.EXTRA_FRESH) == true) {
             viewModelScope.launch {
@@ -259,10 +307,161 @@ class PreviewViewModel(application: Application, savedStateHandle: SavedStateHan
             val framing = Framing(it.framing.zoom * zoomChange, it.framing.dx + moveX, it.framing.dy + moveY)
             it.copy(framing = framing.clamped(it.mediaAspect))
         }
+        refreshLook()
     }
 
     fun resetFraming() {
         _uiState.update { if (it.busy) it else it.copy(framing = Framing()) }
+        refreshLook()
+    }
+
+    private fun refreshLook() {
+        lookRequests.update { it + 1 }
+    }
+
+    /** Draws the look of the sticker as it is now, for the preview. Runs on [drawing]. */
+    private fun drawLook() {
+        val state = _uiState.value
+        val media = state.framing.mediaRect(state.mediaAspect, StickerLook.PREVIEW_SIDE)
+        val look = StickerLook.build(state.edits, media, StickerLook.PREVIEW_SIDE, typeface, subjectMask)
+        // The old look is left to the garbage collector: the screen may still be drawing it.
+        _uiState.update { it.copy(look = look) }
+    }
+
+    private fun edit(change: (StickerEdits) -> StickerEdits) {
+        _uiState.update { if (it.busy) it else it.copy(edits = change(it.edits)) }
+        refreshLook()
+    }
+
+    /**
+     * A new shape. The first time a shape other than the square is chosen, a video or picture
+     * that does not fill the square is enlarged until it does, or the shape would be cut flat.
+     */
+    fun setShape(shape: StickerShape) {
+        _uiState.update {
+            if (it.busy) return@update it
+            val framing = if (shape != StickerShape.SQUARE && it.framing.isDefault) {
+                val fill = 1f / min(it.framing.fittedWidth(it.mediaAspect), it.framing.fittedHeight(it.mediaAspect))
+                Framing(zoom = fill).clamped(it.mediaAspect)
+            } else {
+                it.framing
+            }
+            it.copy(edits = it.edits.copy(shape = shape, drawn = emptyList()), framing = framing)
+        }
+        refreshLook()
+    }
+
+    /** A line drawn by hand around what to keep, as x, y pairs in shares of the side. */
+    fun setDrawn(points: List<Float>) {
+        if (points.size < StickerEdits.MIN_DRAWN_POINTS * 2) return
+        edit { it.copy(shape = StickerShape.DRAWN, drawn = points) }
+    }
+
+    /** Back to the plain square, to draw again. */
+    fun clearDrawn() {
+        edit { if (it.shape == StickerShape.DRAWN) it.copy(shape = StickerShape.SQUARE, drawn = emptyList()) else it }
+    }
+
+    fun setBorder(color: StickerColor?) {
+        edit { it.copy(border = color) }
+    }
+
+    fun setBorderWidth(width: Float) {
+        edit { it.copy(borderWidth = width.coerceIn(0f, 1f)) }
+    }
+
+    fun setText(text: String) {
+        edit {
+            val value = text.take(StickerText.MAX_LENGTH)
+            it.copy(text = (it.text ?: StickerText()).copy(text = value))
+        }
+    }
+
+    fun setTextColor(color: StickerColor) {
+        edit { it.copy(text = (it.text ?: StickerText()).copy(color = color)) }
+    }
+
+    /** Moves the writing by shares of the side and enlarges it by [zoomChange], following the fingers. */
+    fun moveText(moveX: Float, moveY: Float, zoomChange: Float) {
+        edit {
+            val text = it.text ?: return@edit it
+            it.copy(
+                text = text.copy(
+                    x = (text.x + moveX).coerceIn(0f, 1f),
+                    y = (text.y + moveY).coerceIn(0f, 1f),
+                    size = (text.size * zoomChange).coerceIn(StickerText.MIN_SIZE, StickerText.MAX_SIZE)
+                )
+            )
+        }
+    }
+
+    /** Looks for the subject of the photo, once; afterwards only turns it back on. */
+    fun findSubject() {
+        val state = _uiState.value
+        if (!state.isPhoto || state.busy || state.subject == SubjectSearch.SEARCHING) return
+        if (state.subject == SubjectSearch.FOUND) {
+            edit { it.copy(subject = true) }
+            return
+        }
+        _uiState.update { it.copy(subject = SubjectSearch.SEARCHING) }
+        viewModelScope.launch {
+            val outcome = try {
+                val photo = withContext(Dispatchers.IO) { recordings.photo(file) }
+                    ?: throw IllegalStateException("Photo not readable")
+                val mask = try {
+                    withContext(Dispatchers.Default) { SubjectFinder.find(getApplication(), photo) }
+                } finally {
+                    photo.recycle()
+                }
+                if (mask == null) {
+                    SubjectSearch.NOTHING
+                } else {
+                    withContext(drawing) { subjectMask = mask }
+                    SubjectSearch.FOUND
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                SubjectSearch.FAILED
+            }
+            _uiState.update {
+                it.copy(subject = outcome, edits = it.edits.copy(subject = outcome == SubjectSearch.FOUND))
+            }
+            refreshLook()
+        }
+    }
+
+    /** Shows the whole photo again, background included. The subject found is kept for later. */
+    fun dropSubject() {
+        edit { it.copy(subject = false) }
+    }
+
+    /**
+     * Touches up the subject with a finger, from one point to the next (shares of the side of
+     * the sticker as shown): [erase] takes away, otherwise puts back. [radius] is the size of
+     * the finger, as a share of the side.
+     */
+    fun brushSubject(fromX: Float, fromY: Float, toX: Float, toY: Float, radius: Float, erase: Boolean) {
+        val state = _uiState.value
+        if (!state.edits.subject || state.busy) return
+        viewModelScope.launch(drawing) {
+            val mask = subjectMask ?: return@launch
+            val side = StickerLook.PREVIEW_SIDE.toFloat()
+            val scale = StickerLook.contentScale(state.edits, StickerLook.PREVIEW_SIDE)
+            val media = state.framing.mediaRect(state.mediaAspect, StickerLook.PREVIEW_SIDE)
+
+            // From the square as shown, to the content before it shrinks for the border, to the mask.
+            fun maskX(x: Float) = (((x - 0.5f) / scale + 0.5f) * side - media.left) / media.width() * mask.width
+            fun maskY(y: Float) = (((y - 0.5f) / scale + 0.5f) * side - media.top) / media.height() * mask.height
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeCap = Paint.Cap.ROUND
+                strokeWidth = max(1f, 2 * radius * side / scale / media.width() * mask.width)
+                if (erase) xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) else color = 0xFF000000.toInt()
+            }
+            Canvas(mask).drawLine(maskX(fromX), maskY(fromY), maskX(toX), maskY(toY), paint)
+            refreshLook()
+        }
     }
 
     /** Uses a sound file picked from the phone instead of the sound of the recording. */
@@ -503,8 +702,39 @@ class PreviewViewModel(application: Application, savedStateHandle: SavedStateHan
                 current.waveform != null -> StickerSound.Clip(file, current.startMs, endMs)
                 else -> null
             }
-            if (isPhoto) return@withContext stickerMaker.makeStill(file, packId, soundClip, current.framing)
-            stickerMaker.make(file, current.startMs, endMs, packId, soundClip, current.framing, onProgress)
+            if (isPhoto) {
+                val subject = if (current.edits.subject) {
+                    withContext(drawing) {
+                        subjectMask?.copy(Bitmap.Config.ALPHA_8, false)
+                    }
+                } else {
+                    null
+                }
+                try {
+                    return@withContext stickerMaker.makeStill(
+                        file,
+                        packId,
+                        soundClip,
+                        current.framing,
+                        current.edits,
+                        typeface,
+                        subject
+                    )
+                } finally {
+                    subject?.recycle()
+                }
+            }
+            stickerMaker.make(
+                file,
+                current.startMs,
+                endMs,
+                packId,
+                soundClip,
+                current.framing,
+                current.edits,
+                typeface,
+                onProgress
+            )
         }
         settings.setLastPackId(result.pack.id)
         return result

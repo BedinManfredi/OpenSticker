@@ -2,6 +2,27 @@
 
 _Ultimo aggiornamento: 21/12/2026_
 
+## Modificare lo sticker (21/12/2026)
+
+Mockup "Modificare lo sticker: forma, soggetto, contorno, scritta" confermati il 21/12/2026 (strumenti subito nell'anteprima, senza pagina a parte). Nell'anteprima, sotto lo sticker, c'è una riga di strumenti; toccandone uno si apre il suo pannello, "Fatto" lo chiude, un pallino blu segna quelli in uso. Si possono usare insieme. Dettagli in `docs/dev/STICKER_WHATSAPP.md`. Compilato dalla Action, **mai provato su un telefono**.
+
+- **Forma**: quadrato, arrotondato, cerchio, cuore, stella, fumetto. Se il video o la foto non riempiono il quadrato, alla prima forma vengono ingranditi.
+- **A mano**: si disegna col dito attorno a quello che si vuole tenere; "Ricomincia" torna al quadrato.
+- **Soggetto** (solo foto, scelta di Manfredi): toglie lo sfondo da solo con ML Kit di Google (il modello lo scarica Google Play la prima volta), poi si ritocca col dito con "Cancella" / "Rimetti" e la grandezza del dito; "Rimetti tutto lo sfondo" lo spegne.
+- **Contorno**: nessuno, bianco, nero, giallo, blu, con lo spessore.
+- **Scritta**: una frase, cinque colori, si trascina con un dito e si ingrandisce con due.
+- Fuori dal mockup: il riquadro dello sticker ha sempre lo sfondo a scacchi (prima era azzurrino), perché le parti trasparenti si vedano; il colore rosso c'è solo per la scritta.
+
+Da controllare sul telefono:
+1. Ogni forma su un video e su una foto: lo sticker in WhatsApp deve uscire uguale all'anteprima (forma, contorno, scritta nello stesso punto).
+2. Il video dentro una forma non deve restare nero né andare a scatti (è tagliato da una maschera su un livello a parte).
+3. A mano: disegnare un giro e vedere il resto sparire; mentre si disegna la pagina non deve scorrere.
+4. Soggetto su una foto con una persona o un animale: la prima volta quanto ci mette (serve internet); poi Cancella e Rimetti col dito, anche col contorno acceso. Su un telefono senza Google Play deve dire che non riesce, senza chiudersi.
+5. Contorno spesso su un video lungo: quanto ci mette a creare lo sticker e se resta sotto i 500 KB.
+6. Scritta: tastiera, trascinamento, due dita; testi lunghi si rimpiccioliscono.
+7. Più catture insieme: le modifiche di ognuna restano passando dall'una all'altra.
+8. Il tour non parla ancora degli strumenti nuovi.
+
 ## Play Store (21/12/2026)
 
 Deciso di pubblicare su Google Play, in tutto il mondo e in più lingue; dopo il lancio solo da lì. Procedura, decisioni e stato in `docs/dev/PLAY_STORE.md`. Bozze pronte: testi della scheda in `docs/store/SCHEDA.md` (italiano e inglese), informativa privacy in `PRIVACY.md` e `PRIVACY.it.md`. Codice (compilato dalla Action, mai provato su un telefono):

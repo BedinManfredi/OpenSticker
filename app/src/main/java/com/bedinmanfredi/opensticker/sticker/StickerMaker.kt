@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.Typeface
 import android.media.MediaMetadataRetriever
 import android.os.Build
 import java.io.ByteArrayOutputStream
@@ -58,12 +59,15 @@ class StickerMaker(private val packs: StickerPackRepository) {
         packId: String,
         soundClip: StickerSound.Clip?,
         framing: Framing = Framing(),
+        edits: StickerEdits = StickerEdits(),
+        typeface: Typeface? = null,
         progress: (Float) -> Unit
     ): Result {
         val durationMs = (endMs - startMs).coerceIn(200L, MAX_DURATION_MS)
         val sound = soundClip?.let { StickerSound.make(it) }
         val frames = ArrayList<Bitmap>()
         val retriever = MediaMetadataRetriever()
+        var look: StickerLook? = null
         try {
             retriever.setDataSource(video.path)
             val count = max(2, (durationMs * EXTRACT_FPS / 1000).toInt())
@@ -78,21 +82,28 @@ class StickerMaker(private val packs: StickerPackRepository) {
                     readSize
                 )
                 if (source != null) {
+                    if (look == null && !edits.isDefault) {
+                        val media = framing.mediaRect(source.width.toFloat() / source.height, SIZE)
+                        look = StickerLook.build(edits, media, SIZE, typeface)
+                    }
                     frames += fitRgb565(source, framing)
                     source.recycle()
                 }
                 progress(0.7f * (i + 1) / count)
             }
             if (frames.size < 2) throw StickerException(StickerException.Reason.NO_FRAMES)
+            val tray = look?.let { styled(frames.first(), it) }?.let { frame ->
+                trayPng(frame).also { frame.recycle() }
+            } ?: trayPng(frames.first())
 
             for ((attemptIndex, attempt) in ATTEMPTS.withIndex()) {
                 val (fps, quality) = attempt
                 val selected = pick(frames, fps)
                 val frameMs = max(8, (durationMs / selected.size).toInt())
-                val webp = AnimatedWebp.encode(selected, SIZE, quality, frameMs)
+                val webp = AnimatedWebp.encode(selected, SIZE, quality, frameMs, look)
                 progress(0.7f + 0.3f * (attemptIndex + 1) / ATTEMPTS.size)
                 if (webp.size <= MAX_BYTES) {
-                    val pack = packs.addSticker(packId, webp, trayPng(frames.first()), animated = true, sound = sound)
+                    val pack = packs.addSticker(packId, webp, tray, animated = true, sound = sound)
                         ?: throw StickerException(StickerException.Reason.PACK_UNAVAILABLE)
                     progress(1f)
                     return Result(pack, webp.size, fps, soundLost = soundClip != null && sound == null)
@@ -101,6 +112,7 @@ class StickerMaker(private val packs: StickerPackRepository) {
             throw StickerException(StickerException.Reason.TOO_HEAVY)
         } finally {
             retriever.release()
+            look?.recycle()
             frames.forEach { it.recycle() }
         }
     }
@@ -111,19 +123,22 @@ class StickerMaker(private val packs: StickerPackRepository) {
         image: File,
         packId: String,
         soundClip: StickerSound.Clip? = null,
-        framing: Framing = Framing()
+        framing: Framing = Framing(),
+        edits: StickerEdits = StickerEdits(),
+        typeface: Typeface? = null,
+        subjectMask: Bitmap? = null
     ): Result {
         val sound = soundClip?.let { StickerSound.make(it) }
         val source = BitmapFactory.decodeFile(image.path) ?: throw StickerException(StickerException.Reason.NO_FRAMES)
         val canvasBitmap = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
+        val media = framing.mediaRect(source.width.toFloat() / source.height, SIZE)
+        val look = StickerLook.build(edits, media, SIZE, typeface, subjectMask)
         try {
             // What falls outside the square is cut by the canvas itself.
-            Canvas(canvasBitmap).drawBitmap(
-                source,
-                null,
-                framing.mediaRect(source.width.toFloat() / source.height, SIZE),
-                Paint(Paint.FILTER_BITMAP_FLAG)
-            )
+            Canvas(canvasBitmap).drawBitmap(source, null, media, Paint(Paint.FILTER_BITMAP_FLAG))
+            look?.drawOn(canvasBitmap)
+            val tray = trayPng(if (look != null) canvasBitmap else source)
+
             @Suppress("DEPRECATION")
             val format = if (Build.VERSION.SDK_INT >= 30) {
                 Bitmap.CompressFormat.WEBP_LOSSY
@@ -135,16 +150,25 @@ class StickerMaker(private val packs: StickerPackRepository) {
                 canvasBitmap.compress(format, quality, out)
                 if (out.size() <= MAX_STILL_BYTES) {
                     val pack =
-                        packs.addSticker(packId, out.toByteArray(), trayPng(source), animated = false, sound = sound)
+                        packs.addSticker(packId, out.toByteArray(), tray, animated = false, sound = sound)
                             ?: throw StickerException(StickerException.Reason.PACK_UNAVAILABLE)
                     return Result(pack, out.size(), 0, soundLost = soundClip != null && sound == null)
                 }
             }
             throw StickerException(StickerException.Reason.TOO_HEAVY)
         } finally {
+            look?.recycle()
             canvasBitmap.recycle()
             source.recycle()
         }
+    }
+
+    /** A frame as it comes out in the sticker, on its own 512x512 canvas. */
+    private fun styled(frame: Bitmap, look: StickerLook): Bitmap {
+        val out = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
+        Canvas(out).drawBitmap(frame, ((SIZE - frame.width) / 2).toFloat(), ((SIZE - frame.height) / 2).toFloat(), null)
+        look.drawOn(out)
+        return out
     }
 
     private fun pick(frames: List<Bitmap>, fps: Int): List<Bitmap> {

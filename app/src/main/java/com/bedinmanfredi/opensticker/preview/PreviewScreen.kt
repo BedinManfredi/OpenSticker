@@ -10,17 +10,12 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.calculatePan
-import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,7 +25,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -42,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,7 +49,6 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -113,6 +107,10 @@ fun PreviewScreen(
     // Where the playback is, for the cursor on the strip.
     var positionMs by remember { mutableLongStateOf(0L) }
     var confirmDiscard by remember { mutableStateOf(false) }
+    // The tool whose panel is open under the sticker, and how the subject is touched up.
+    var tool by remember { mutableStateOf<EditTool?>(null) }
+    var brush by remember { mutableStateOf(Brush.ERASE) }
+    var brushSize by remember { mutableFloatStateOf(BRUSH_DEFAULT) }
     val inBatch = batch.size > 1
     val idle = enabled && !state.busy
 
@@ -237,10 +235,18 @@ fun PreviewScreen(
                 )
             }
 
-            MediaFrame(
-                framing = state.framing,
+            StickerSquare(
+                state = state,
+                tool = tool,
+                brush = brush,
+                brushSize = brushSize,
                 enabled = !state.busy,
                 onTransform = viewModel::transformFraming,
+                onDrawn = viewModel::setDrawn,
+                onBrush = { fromX, fromY, toX, toY ->
+                    viewModel.brushSubject(fromX, fromY, toX, toY, brushSize, erase = brush == Brush.ERASE)
+                },
+                onMoveText = viewModel::moveText,
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             ) {
                 if (state.isPhoto) {
@@ -289,6 +295,30 @@ fun PreviewScreen(
             }
 
             if (!state.blackCapture) {
+                EditToolRow(
+                    tools = if (state.isPhoto) EditTool.entries else EditTool.entries - EditTool.SUBJECT,
+                    selected = tool,
+                    edits = state.edits,
+                    enabled = !state.busy,
+                    onSelect = { picked ->
+                        tool = if (tool == picked) null else picked
+                        val firstSubject = tool == EditTool.SUBJECT && state.subject == SubjectSearch.NOT_STARTED
+                        if (firstSubject) viewModel.findSubject()
+                    }
+                )
+                tool?.let { open ->
+                    EditPanel(
+                        tool = open,
+                        state = state,
+                        viewModel = viewModel,
+                        brush = brush,
+                        onBrush = { brush = it },
+                        brushSize = brushSize,
+                        onBrushSize = { brushSize = it },
+                        enabled = !state.busy,
+                        onDone = { tool = null }
+                    )
+                }
                 if (!state.isPhoto) SectionRange(state, viewModel, positionMs)
                 SoundSection(state, viewModel)
             }
@@ -439,47 +469,6 @@ private fun BatchRow(
             color = colors.onSurfaceVariant,
             modifier = Modifier.weight(1f).padding(start = Spacing.s)
         )
-    }
-}
-
-/**
- * The square of the sticker, with the video or picture inside as it will come out. Two fingers
- * enlarge it; once enlarged, one finger moves it (before that, a finger scrolls the page as usual).
- */
-@Composable
-private fun MediaFrame(
-    framing: Framing,
-    enabled: Boolean,
-    onTransform: (zoomChange: Float, moveX: Float, moveY: Float) -> Unit,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
-) {
-    val enlarged by rememberUpdatedState(framing.zoom > 1f)
-    Box(
-        modifier
-            .widthIn(max = 300.dp)
-            .fillMaxWidth()
-            .aspectRatio(1f)
-            .clip(AppShapes.card)
-            .background(AppTheme.colors.primaryContainer)
-            .pointerInput(enabled) {
-                if (!enabled) return@pointerInput
-                awaitEachGesture {
-                    awaitFirstDown(requireUnconsumed = false)
-                    do {
-                        val event = awaitPointerEvent()
-                        val fingers = event.changes.count { it.pressed }
-                        if (fingers >= 2 || enlarged) {
-                            val pan = event.calculatePan()
-                            onTransform(event.calculateZoom(), pan.x / size.width, pan.y / size.height)
-                            event.changes.forEach { if (it.positionChanged()) it.consume() }
-                        }
-                    } while (event.changes.any { it.pressed })
-                }
-            },
-        contentAlignment = Alignment.Center
-    ) {
-        content()
     }
 }
 

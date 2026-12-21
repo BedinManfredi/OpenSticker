@@ -90,4 +90,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("androidx.datastore:datastore-preferences:1.1.1")
+    // "Soggetto": finds the subject of a photo. The model comes from Google Play services, not in the APK.
+    implementation("com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1")
+    // ModuleInstall: asks Play services to download that model the first time it is needed.
+    implementation("com.google.android.gms:play-services-base:18.5.0")
 }

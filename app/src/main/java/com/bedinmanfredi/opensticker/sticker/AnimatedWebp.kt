@@ -12,7 +12,8 @@ import java.io.ByteArrayOutputStream
  */
 object AnimatedWebp {
 
-    fun encode(frames: List<Bitmap>, size: Int, quality: Int, frameMs: Int): ByteArray {
+    /** [look], when given, is laid over each frame: shape, border and writing. */
+    fun encode(frames: List<Bitmap>, size: Int, quality: Int, frameMs: Int, look: StickerLook? = null): ByteArray {
         val canvasBitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(canvasBitmap)
         val chunks = ByteArrayOutputStream()
@@ -26,6 +27,7 @@ object AnimatedWebp {
                     ((size - frame.height) / 2).toFloat(),
                     null
                 )
+                look?.drawOn(canvasBitmap)
                 val still = ByteArrayOutputStream()
 
                 @Suppress("DEPRECATION")
