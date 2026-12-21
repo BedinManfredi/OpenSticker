@@ -77,9 +77,19 @@ Regole sul marchio WhatsApp (norme Play su impersonificazione e proprietà intel
 
 Mockup sulla tela prima di produrli. Negli screenshot niente contenuti di altri (post Instagram, sticker altrui, nomi di persone reali): usare immagini fatte apposta.
 
-### Informativa privacy
+### Documenti legali
 
-Obbligatoria: l'app usa `RECORD_AUDIO`. File `PRIVACY.md` (inglese) e `PRIVACY.it.md` nella radice del repo; nella console si mette l'indirizzo della pagina su GitHub. Deve dire: cosa fa l'app con schermo, audio e microfono (tutto resta sul telefono), niente esce dal telefono, contatto.
+Bozze scritte da Claude il 21/12/2026, **non riviste da un avvocato**. Tutte nella radice del repo, si aprono dalle Impostazioni dell'app (riga Privacy, Termini d'uso, Licenze; pagina italiana se il telefono è in italiano, altrimenti inglese).
+
+| File | Obbligatorio? | Cosa dice |
+|---|---|---|
+| `PRIVACY.md` / `PRIVACY.it.md` | Sì: Play lo chiede a ogni app, va nel campo della console e deve aprirsi anche dall'app | Chi è responsabile e come contattarlo; cosa fa l'app con schermo, suono, microfono, file e WhatsApp; cosa esce dal telefono (ML Kit attraverso Google Play services, arresti raccolti da Play, nella versione GitHub controllo versione e segnalazioni a Sentry con server in Germania, cancellate dopo 90 giorni); base giuridica, conservazione, sicurezza, diritti (GDPR e California), bambini sotto i 13 anni |
+| `TERMS.md` / `TERMS.it.md` | No, ma consigliati | App gratis "così com'è"; chi registra è responsabile di diritti d'autore, privacy degli altri e blocchi delle app; non affiliata a WhatsApp né a Meta; termini di Google per "Soggetto"; limiti di responsabilità senza togliere i diritti dei consumatori; legge italiana |
+| `NOTICES.md` | Le licenze dei font chiedono di accompagnare il font con la licenza (i testi sono già in `assets/licenses`) | Font, librerie e marchi |
+
+Regole di Google per l'informativa: pagina pubblica, non PDF, non modificabile da altri, con la parola "privacy" nel titolo, il nome dello sviluppatore o dell'app, un contatto, come si conservano e si cancellano i dati. I termini di ML Kit chiedono di informare gli utenti sui dati tecnici che ML Kit manda a Google: è nella sezione "Soggetto".
+
+Ogni volta che cambia cosa esce dal telefono (un servizio nuovo, un permesso nuovo) si aggiornano informativa, modulo "Sicurezza dei dati" e data in cima ai documenti.
 
 ## 4. Moduli della console
 
@@ -90,7 +100,8 @@ Obbligatoria: l'app usa `RECORD_AUDIO`. File `PRIVACY.md` (inglese) e `PRIVACY.i
 | Classificazione dei contenuti (IARC) | Categoria "Utilità/strumenti". Niente violenza, sesso, gioco d'azzardo, nessuna interazione tra utenti, nessun contenuto condiviso con altri dall'app. |
 | Pubblico di destinazione | 13 anni e più. L'app non è pensata per bambini (così non si applicano le norme Famiglie). |
 | App di notizie, governo, finanza, salute | No. |
-| Sicurezza dei dati | Nessun dato raccolto, nessun dato condiviso (la variante `play` non ha Sentry né internet). Gli arresti li raccoglie la console di Play (Android vitals). "Soggetto" usa ML Kit attraverso Google Play services: la foto resta sul telefono, ma Google dichiara che Play services può inviare dati d'uso della libreria. **Da ricontrollare** sulla pagina di ML Kit dedicata al modulo Sicurezza dei dati prima di compilarlo. |
+| Sicurezza dei dati | La variante `play` non ha Sentry né internet; gli arresti li raccoglie la console di Play (Android vitals) e non vanno dichiarati. "Soggetto" usa ML Kit attraverso Google Play services: la foto resta sul telefono, ma i termini di ML Kit dicono che manda a Google dati tecnici (prestazioni, uso, errori, informazioni sul dispositivo), cifrati con HTTPS e non passati a terzi. La pagina di Google per il modulo ([ML Kit data disclosure](https://developers.google.com/ml-kit/android-data-disclosure)) non nomina "Subject Segmentation". Scelta prudente: dichiarare **raccolti** "Info e prestazioni dell'app → Log degli arresti e Diagnostica" e "ID dispositivo o altri ID", scopo "Analisi" e "Funzionalità dell'app", **non condivisi**, **cifrati in transito**, raccolta **obbligatoria** (non si può spegnere), nessuna cancellazione su richiesta (li tiene Google). Ricontrollare la pagina prima di compilare. |
+| Stato di commerciante (Unione europea) | Obbligatorio per pubblicare nell'UE. Se l'app resta gratis, senza pubblicità né acquisti, Manfredi si dichiara **non commerciante**: su Play non compaiono indirizzo e telefono, e compare che i diritti dei consumatori UE verso di lui non si applicano. Se un giorno l'app guadagna, va cambiato in commerciante (con indirizzo, telefono e iscrizione pubblici). |
 | Servizi in primo piano | Tipo `mediaProjection`. Descrizione: l'utente avvia la registrazione di un'area dello schermo dalla cornice o dal riquadro della tendina; il servizio resta attivo solo mentre registra o cerca le aree, con notifica e pulsante per fermare. Serve un **video breve** (link YouTube non in elenco o Drive) che mostra avvio, registrazione e stop: lo gira Manfredi. |
 | Permessi sensibili | `SYSTEM_ALERT_WINDOW` e `RECORD_AUDIO` non hanno moduli propri, ma devono essere spiegati nell'informativa e nella descrizione. `<queries>` è limitato ai pacchetti di WhatsApp (niente `QUERY_ALL_PACKAGES`). |
 
@@ -112,6 +123,7 @@ Da fare nel commit che precede il primo rilascio in produzione:
 - Togliere dal primo avvio l'aiuto "Consenti impostazioni con limitazioni" e il collegamento alla pagina dell'app (da Play non serve). Aggiornare `docs/design/UX.md`.
 - Action: niente più Release con l'APK; produce solo l'`.aab` da caricare su Play (a mano, o in seguito con un caricamento automatico).
 - README: al posto del link all'APK, il link al Play Store. Le Release vecchie su GitHub si possono lasciare o cancellare.
+- Informativa privacy (`PRIVACY.md`, `PRIVACY.it.md`): togliere la sezione sulla versione GitHub, la base giuridica di Sentry e i 90 giorni; nuova data in cima.
 - Aggiornare `RELEASE.md`, `STATO.md` e questo file.
 
 ## Stato
@@ -120,7 +132,7 @@ Da fare nel commit che precede il primo rilascio in produzione:
 - [x] Decisione su Sentry (solo fino al lancio, mai nella versione Play)
 - [x] Lingue confermate
 - [ ] Codice pronto (tabella del punto 2). Fatti il 21/12/2026, da provare sul telefono: API 36, varianti `github`/`play`, `.aab`, R8, 10 lingue. Destra-sinistra e tour fatti dopo, stessa data. Resta: versione 1.0.
-- [ ] Informativa privacy pubblicata
+- [ ] Documenti legali pubblicati (bozze pronte il 21/12/2026: privacy, termini, licenze; restano l'email di contatto e il link nelle Impostazioni)
 - [ ] Testi e grafica della scheda
 - [ ] Moduli della console compilati
 - [ ] Video del servizio in primo piano
