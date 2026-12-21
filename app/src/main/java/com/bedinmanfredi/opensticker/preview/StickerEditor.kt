@@ -724,15 +724,6 @@ fun SubjectChoices(
             }
             SubjectSearch.FOUND -> if (state.edits.subject) {
                 Hint(stringResource(R.string.edit_subject_found))
-                state.subjectCheck?.let {
-                    Text(
-                        stringResource(R.string.edit_subject_detail, it),
-                        style = AppType.bodySmall,
-                        color = AppTheme.colors.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     BigChoice(
                         text = stringResource(R.string.edit_subject_erase),
