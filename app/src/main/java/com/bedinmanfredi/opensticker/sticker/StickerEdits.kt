@@ -21,6 +21,12 @@ enum class StickerColor(val argb: Int) {
     BLUE(0xFF2347FF.toInt())
 }
 
+/** Fonts of the writing, all inside the app. */
+enum class StickerFont { CLASSIC, COMIC, SCRIPT, MARKER, TALL, PIXEL }
+
+/** How the writing is drawn: with a dark edge, on a filled box of its colour, or as an outline only. */
+enum class TextStyle { OUTLINE, FILLED, HOLLOW }
+
 /**
  * A line of writing on the sticker. [x] and [y] place its centre and [size] its height, all as
  * shares of the side of the sticker.
@@ -29,6 +35,8 @@ data class StickerText(
     val text: String = "",
     /** Colour as 0xAARRGGBB. */
     val color: Int = StickerColor.WHITE.argb,
+    val font: StickerFont = StickerFont.CLASSIC,
+    val style: TextStyle = TextStyle.OUTLINE,
     val x: Float = 0.5f,
     val y: Float = 0.86f,
     val size: Float = 0.13f

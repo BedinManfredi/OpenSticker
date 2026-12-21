@@ -98,6 +98,13 @@
     <string name="edit_color_other">Outra</string>
     <string name="edit_text_again">Toque no sticker para continuar escrevendo</string>
     <string name="edit_text_bin">Solte na lixeira para apagar</string>
+    <string name="edit_font_classic">Clássico</string>
+    <string name="edit_font_comic">Quadrinhos</string>
+    <string name="edit_font_script">Cursiva</string>
+    <string name="edit_font_marker">Marcador</string>
+    <string name="edit_font_tall">Alto</string>
+    <string name="edit_font_pixel">Pixel</string>
+    <string name="edit_text_style">Estilo do texto</string>
     <string name="preview_black_title">Saiu tudo preto</string>
     <string name="preview_black_text">Acontece quando o app que você estava usando não deixa capturar a tela, por exemplo um vídeo protegido em tela cheia. Tente em outro lugar ou com outro app.</string>
     <string name="preview_black_retry">Tentar de novo</string>

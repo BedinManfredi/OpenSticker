@@ -106,6 +106,13 @@
     <string name="edit_color_other">Other</string>
     <string name="edit_text_again">Tap the sticker to keep writing</string>
     <string name="edit_text_bin">Drop it on the bin to delete it</string>
+    <string name="edit_font_classic">Classic</string>
+    <string name="edit_font_comic">Comic</string>
+    <string name="edit_font_script">Script</string>
+    <string name="edit_font_marker">Marker</string>
+    <string name="edit_font_tall">Tall</string>
+    <string name="edit_font_pixel">Pixel</string>
+    <string name="edit_text_style">Text style</string>
     <string name="preview_black_title">It came out all black</string>
     <string name="preview_black_text">It happens when the app you were using does not let the screen be captured, for example a protected video in full screen. Try somewhere else or with another app.</string>
     <string name="preview_black_retry">Try again</string>

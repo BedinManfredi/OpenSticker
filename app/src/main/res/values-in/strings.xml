@@ -98,6 +98,13 @@
     <string name="edit_color_other">Lainnya</string>
     <string name="edit_text_again">Ketuk stiker untuk lanjut menulis</string>
     <string name="edit_text_bin">Lepaskan di tempat sampah untuk menghapus</string>
+    <string name="edit_font_classic">Klasik</string>
+    <string name="edit_font_comic">Komik</string>
+    <string name="edit_font_script">Tulisan tangan</string>
+    <string name="edit_font_marker">Spidol</string>
+    <string name="edit_font_tall">Tinggi</string>
+    <string name="edit_font_pixel">Piksel</string>
+    <string name="edit_text_style">Gaya teks</string>
     <string name="preview_black_title">Hasilnya hitam semua</string>
     <string name="preview_black_text">Ini terjadi saat aplikasi yang kamu pakai tidak mengizinkan layar direkam, misalnya video yang dilindungi dalam layar penuh. Coba di tempat lain atau dengan aplikasi lain.</string>
     <string name="preview_black_retry">Coba lagi</string>

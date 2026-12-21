@@ -79,6 +79,9 @@ class StickerLook private constructor(
         /** Writing darker than this gets a white edge instead of a black one. */
         private const val DARK = 0.2f
 
+        /** On a box lighter than this the writing is black, otherwise white. */
+        private const val LIGHT = 0.5f
+
         /** Directions used to grow the outline into a border: enough for a round, even edge. */
         private const val BORDER_STEPS = 24
 
@@ -152,8 +155,9 @@ class StickerLook private constructor(
         }
 
         /**
-         * One line of [text] in a square of [side] pixels: filled in its colour, with an edge in
-         * black (white for dark writing) so it reads on any picture. Shrunk to fit the width.
+         * One line of [text] in a square of [side] pixels, in its style: filled in its colour with
+         * a black edge (white for dark writing), black or white on a box of its colour, or only
+         * its outline. Shrunk to fit the width.
          */
         fun drawText(canvas: Canvas, text: StickerText, typeface: Typeface?, side: Float) {
             val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -161,21 +165,49 @@ class StickerLook private constructor(
                 textAlign = Paint.Align.CENTER
                 textSize = text.size * side
             }
-            val maxWidth = side * 0.92f
+            val filled = text.style == TextStyle.FILLED
+            // The box takes some room on the sides.
+            val maxWidth = side * if (filled) 0.8f else 0.92f
             val width = paint.measureText(text.text)
             if (width > maxWidth) paint.textSize *= maxWidth / width
             val metrics = paint.fontMetrics
             val x = text.x * side
             val baseline = text.y * side - (metrics.ascent + metrics.descent) / 2
-            paint.style = Paint.Style.STROKE
-            paint.strokeJoin = Paint.Join.ROUND
-            paint.strokeWidth = paint.textSize * 0.18f
-            // A dark edge, or a light one for dark writing.
-            paint.color = if (Color.luminance(text.color) < DARK) Color.WHITE else StickerColor.BLACK.argb
-            canvas.drawText(text.text, x, baseline, paint)
-            paint.style = Paint.Style.FILL
-            paint.color = text.color
-            canvas.drawText(text.text, x, baseline, paint)
+            val dark = Color.luminance(text.color) < DARK
+            when (text.style) {
+                TextStyle.OUTLINE -> {
+                    paint.style = Paint.Style.STROKE
+                    paint.strokeJoin = Paint.Join.ROUND
+                    paint.strokeWidth = paint.textSize * 0.18f
+                    paint.color = if (dark) Color.WHITE else StickerColor.BLACK.argb
+                    canvas.drawText(text.text, x, baseline, paint)
+                    paint.style = Paint.Style.FILL
+                    paint.color = text.color
+                    canvas.drawText(text.text, x, baseline, paint)
+                }
+                TextStyle.FILLED -> {
+                    val size = paint.textSize
+                    val half = paint.measureText(text.text) / 2 + size * 0.35f
+                    val box = RectF(
+                        x - half,
+                        baseline + metrics.ascent - size * 0.12f,
+                        x + half,
+                        baseline + metrics.descent + size * 0.12f
+                    )
+                    val back = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = text.color }
+                    canvas.drawRoundRect(box, size * 0.3f, size * 0.3f, back)
+                    paint.style = Paint.Style.FILL
+                    paint.color = if (Color.luminance(text.color) > LIGHT) StickerColor.BLACK.argb else Color.WHITE
+                    canvas.drawText(text.text, x, baseline, paint)
+                }
+                TextStyle.HOLLOW -> {
+                    paint.style = Paint.Style.STROKE
+                    paint.strokeJoin = Paint.Join.ROUND
+                    paint.strokeWidth = paint.textSize * 0.06f
+                    paint.color = text.color
+                    canvas.drawText(text.text, x, baseline, paint)
+                }
+            }
         }
     }
 }

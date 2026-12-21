@@ -98,6 +98,13 @@
     <string name="edit_color_other">Autre</string>
     <string name="edit_text_again">Touche le sticker pour continuer à écrire</string>
     <string name="edit_text_bin">Lâche-le sur la corbeille pour le supprimer</string>
+    <string name="edit_font_classic">Classique</string>
+    <string name="edit_font_comic">BD</string>
+    <string name="edit_font_script">Cursive</string>
+    <string name="edit_font_marker">Feutre</string>
+    <string name="edit_font_tall">Haut</string>
+    <string name="edit_font_pixel">Pixel</string>
+    <string name="edit_text_style">Style du texte</string>
     <string name="preview_black_title">Tout est sorti noir</string>
     <string name="preview_black_text">Ça arrive quand l\'appli que tu utilisais ne laisse pas capturer l\'écran, par exemple une vidéo protégée en plein écran. Essaie ailleurs ou avec une autre appli.</string>
     <string name="preview_black_retry">Réessayer</string>

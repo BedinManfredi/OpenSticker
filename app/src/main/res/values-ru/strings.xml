@@ -98,6 +98,13 @@
     <string name="edit_color_other">Другой</string>
     <string name="edit_text_again">Нажми на стикер, чтобы писать дальше</string>
     <string name="edit_text_bin">Отпусти над корзиной, чтобы удалить</string>
+    <string name="edit_font_classic">Классика</string>
+    <string name="edit_font_comic">Комикс</string>
+    <string name="edit_font_script">Курсив</string>
+    <string name="edit_font_marker">Маркер</string>
+    <string name="edit_font_tall">Высокий</string>
+    <string name="edit_font_pixel">Пиксели</string>
+    <string name="edit_text_style">Стиль текста</string>
     <string name="preview_black_title">Получилось всё чёрное</string>
     <string name="preview_black_text">Так бывает, когда приложение, которым ты пользовался, не даёт записывать экран, например защищённое видео во весь экран. Попробуй в другом месте или в другом приложении.</string>
     <string name="preview_black_retry">Ещё раз</string>

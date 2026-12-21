@@ -98,6 +98,13 @@
     <string name="edit_color_other">और</string>
     <string name="edit_text_again">लिखते रहने के लिए स्टिकर पर टैप करें</string>
     <string name="edit_text_bin">हटाने के लिए कूड़ेदान पर छोड़ें</string>
+    <string name="edit_font_classic">क्लासिक</string>
+    <string name="edit_font_comic">कॉमिक</string>
+    <string name="edit_font_script">लिखावट</string>
+    <string name="edit_font_marker">मार्कर</string>
+    <string name="edit_font_tall">लंबा</string>
+    <string name="edit_font_pixel">पिक्सेल</string>
+    <string name="edit_text_style">लिखावट की शैली</string>
     <string name="preview_black_title">सब काला आया</string>
     <string name="preview_black_text">ऐसा तब होता है जब आप जिस ऐप में थे वह स्क्रीन कैप्चर नहीं करने देता, जैसे फ़ुल स्क्रीन में सुरक्षित वीडियो। कहीं और या किसी दूसरे ऐप में आज़माएं।</string>
     <string name="preview_black_retry">फिर से कोशिश करें</string>

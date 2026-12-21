@@ -22,6 +22,7 @@ import com.bedinmanfredi.opensticker.sticker.RecordingAudio
 import com.bedinmanfredi.opensticker.sticker.StickerColor
 import com.bedinmanfredi.opensticker.sticker.StickerEdits
 import com.bedinmanfredi.opensticker.sticker.StickerException
+import com.bedinmanfredi.opensticker.sticker.StickerFont
 import com.bedinmanfredi.opensticker.sticker.StickerLook
 import com.bedinmanfredi.opensticker.sticker.StickerMaker
 import com.bedinmanfredi.opensticker.sticker.StickerPack
@@ -30,6 +31,7 @@ import com.bedinmanfredi.opensticker.sticker.StickerShape
 import com.bedinmanfredi.opensticker.sticker.StickerSound
 import com.bedinmanfredi.opensticker.sticker.StickerText
 import com.bedinmanfredi.opensticker.sticker.SubjectFinder
+import com.bedinmanfredi.opensticker.sticker.TextStyle
 import com.bedinmanfredi.opensticker.ui.UiText
 import java.io.File
 import kotlin.math.max
@@ -171,12 +173,18 @@ class PreviewViewModel(application: Application, savedStateHandle: SavedStateHan
 
     private val isPhoto = recordings.isPhoto(file)
 
-    /** Font of the writing on the sticker, the app's own. */
-    private val typeface: Typeface? = try {
-        ResourcesCompat.getFont(application, R.font.manrope_extrabold)
-    } catch (_: Exception) {
-        null
-    }
+    /** Fonts of the writing on the sticker, all inside the app. */
+    private val typefaces: Map<StickerFont, Typeface> = StickerFont.entries.mapNotNull { font ->
+        try {
+            ResourcesCompat.getFont(application, fontResource(font))?.let { font to it }
+        } catch (_: Exception) {
+            null
+        }
+    }.toMap()
+
+    /** The font the writing of [edits] uses. */
+    private fun typeface(edits: StickerEdits): Typeface? =
+        typefaces[edits.text?.font ?: StickerFont.CLASSIC] ?: typefaces[StickerFont.CLASSIC]
 
     /**
      * The subject of the photo, as found and then touched up by hand: alpha only, opaque where
@@ -412,6 +420,8 @@ class PreviewViewModel(application: Application, savedStateHandle: SavedStateHan
 
     /** A finger starts touching up the subject: one step, and from now on a copy of the mask changes. */
     fun startStroke() {
+        // Without a subject to touch up the finger changes nothing: no step.
+        if (!_uiState.value.edits.subject || subjectMask == null) return
         checkpoint()
         viewModelScope.launch(drawing) { subjectMask = subjectMask?.copy(Bitmap.Config.ALPHA_8, true) }
     }
@@ -458,7 +468,7 @@ class PreviewViewModel(application: Application, savedStateHandle: SavedStateHan
     private fun drawLook() {
         val state = _uiState.value
         val media = state.framing.mediaRect(state.mediaAspect, StickerLook.PREVIEW_SIDE)
-        val look = StickerLook.build(state.edits, media, StickerLook.PREVIEW_SIDE, typeface, subjectMask)
+        val look = StickerLook.build(state.edits, media, StickerLook.PREVIEW_SIDE, typeface(state.edits), subjectMask)
         // The old look is left to the garbage collector: the screen may still be drawing it.
         _uiState.update { it.copy(look = look) }
     }
@@ -530,6 +540,22 @@ class PreviewViewModel(application: Application, savedStateHandle: SavedStateHan
     }
 
     /** Moves the writing by shares of the side and enlarges it by [zoomChange], following the fingers. */
+    fun setTextFont(font: StickerFont) {
+        if ((_uiState.value.edits.text?.font ?: StickerFont.CLASSIC) == font) return
+        checkpoint()
+        edit { it.copy(text = (it.text ?: StickerText()).copy(font = font)) }
+    }
+
+    /** The next way of drawing the writing: with an edge, on a box, outline only, and round again. */
+    fun nextTextStyle() {
+        checkpoint()
+        edit {
+            val text = it.text ?: StickerText()
+            val styles = TextStyle.entries
+            it.copy(text = text.copy(style = styles[(styles.indexOf(text.style) + 1) % styles.size]))
+        }
+    }
+
     /** Moves the shape by a share of the side and makes it bigger or smaller by [zoomChange]. */
     fun transformShape(moveX: Float, moveY: Float, zoomChange: Float) {
         edit {
@@ -881,7 +907,7 @@ class PreviewViewModel(application: Application, savedStateHandle: SavedStateHan
                         soundClip,
                         current.framing,
                         current.edits,
-                        typeface,
+                        typeface(current.edits),
                         subject
                     )
                 } finally {
@@ -896,7 +922,7 @@ class PreviewViewModel(application: Application, savedStateHandle: SavedStateHan
                 soundClip,
                 current.framing,
                 current.edits,
-                typeface,
+                typeface(current.edits),
                 onProgress
             )
         }
@@ -912,4 +938,14 @@ class PreviewViewModel(application: Application, savedStateHandle: SavedStateHan
             _uiState.update { it.copy(deleted = true) }
         }
     }
+}
+
+/** The file of each font of the writing. */
+fun fontResource(font: StickerFont): Int = when (font) {
+    StickerFont.CLASSIC -> R.font.manrope_extrabold
+    StickerFont.COMIC -> R.font.bangers
+    StickerFont.SCRIPT -> R.font.pacifico
+    StickerFont.MARKER -> R.font.permanent_marker
+    StickerFont.TALL -> R.font.bebas_neue
+    StickerFont.PIXEL -> R.font.silkscreen
 }

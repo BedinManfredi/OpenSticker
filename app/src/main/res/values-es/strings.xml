@@ -98,6 +98,13 @@
     <string name="edit_color_other">Otro</string>
     <string name="edit_text_again">Toca el sticker para seguir escribiendo</string>
     <string name="edit_text_bin">Suéltalo en la papelera para borrarlo</string>
+    <string name="edit_font_classic">Clásico</string>
+    <string name="edit_font_comic">Cómic</string>
+    <string name="edit_font_script">Cursiva</string>
+    <string name="edit_font_marker">Rotulador</string>
+    <string name="edit_font_tall">Alto</string>
+    <string name="edit_font_pixel">Píxel</string>
+    <string name="edit_text_style">Estilo del texto</string>
     <string name="preview_black_title">Ha salido todo negro</string>
     <string name="preview_black_text">Pasa cuando la app que estabas usando no deja capturar la pantalla, por ejemplo un vídeo protegido a pantalla completa. Prueba en otro sitio o con otra app.</string>
     <string name="preview_black_retry">Reintentar</string>

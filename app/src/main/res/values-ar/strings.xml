@@ -98,6 +98,13 @@
     <string name="edit_color_other">آخر</string>
     <string name="edit_text_again">اضغط على الملصق لمتابعة الكتابة</string>
     <string name="edit_text_bin">اتركه فوق سلة المهملات لحذفه</string>
+    <string name="edit_font_classic">كلاسيكي</string>
+    <string name="edit_font_comic">كوميك</string>
+    <string name="edit_font_script">مائل</string>
+    <string name="edit_font_marker">قلم تحديد</string>
+    <string name="edit_font_tall">طويل</string>
+    <string name="edit_font_pixel">بكسل</string>
+    <string name="edit_text_style">نمط النص</string>
     <string name="preview_black_title">ظهر كل شيء أسود</string>
     <string name="preview_black_text">يحدث هذا عندما لا يسمح التطبيق الذي كنت تستخدمه بالتقاط الشاشة، مثل فيديو محمي بملء الشاشة. جرّب في مكان آخر أو مع تطبيق آخر.</string>
     <string name="preview_black_retry">حاول مرة أخرى</string>

@@ -9,6 +9,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
@@ -40,6 +42,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -52,8 +55,11 @@ import androidx.compose.ui.graphics.asComposePath
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -65,6 +71,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -75,8 +83,10 @@ import androidx.compose.ui.unit.dp
 import com.bedinmanfredi.opensticker.R
 import com.bedinmanfredi.opensticker.sticker.StickerColor
 import com.bedinmanfredi.opensticker.sticker.StickerEdits
+import com.bedinmanfredi.opensticker.sticker.StickerFont
 import com.bedinmanfredi.opensticker.sticker.StickerLook
 import com.bedinmanfredi.opensticker.sticker.StickerShape
+import com.bedinmanfredi.opensticker.sticker.TextStyle
 import com.bedinmanfredi.opensticker.ui.components.ColorSpectrum
 import com.bedinmanfredi.opensticker.ui.components.ColorSwatch
 import com.bedinmanfredi.opensticker.ui.components.IconAction
@@ -827,15 +837,45 @@ fun BorderChoices(edits: StickerEdits, viewModel: PreviewViewModel) {
     }
 }
 
+/** The fonts of the writing, with their names. */
+private val stickerFonts = listOf(
+    StickerFont.CLASSIC to R.string.edit_font_classic,
+    StickerFont.COMIC to R.string.edit_font_comic,
+    StickerFont.SCRIPT to R.string.edit_font_script,
+    StickerFont.MARKER to R.string.edit_font_marker,
+    StickerFont.TALL to R.string.edit_font_tall,
+    StickerFont.PIXEL to R.string.edit_font_pixel
+)
+
 /**
- * The colours of the writing, right under the sticker while it is written, with "Altro": it
- * opens the full palette ([palette]) in place of the keyboard.
+ * Under the sticker while it is written: the fonts, each name in its own font; the button that
+ * changes how the writing is drawn; the colours, with "Altro" that opens the full palette
+ * ([palette]) in place of the keyboard.
  */
 @Composable
 fun TextColors(edits: StickerEdits, viewModel: PreviewViewModel, palette: Boolean, onPalette: (Boolean) -> Unit) {
-    val current = edits.text?.color ?: StickerColor.WHITE.argb
+    val text = edits.text
+    val current = text?.color ?: StickerColor.WHITE.argb
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s)
+        ) {
+            stickerFonts.forEach { (font, name) ->
+                FontChip(
+                    name = stringResource(name),
+                    family = remember(font) { FontFamily(Font(fontResource(font))) },
+                    selected = (text?.font ?: StickerFont.CLASSIC) == font,
+                    onClick = { viewModel.setTextFont(font) }
+                )
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TextStyleButton(style = text?.style ?: TextStyle.OUTLINE, onClick = viewModel::nextTextStyle)
             stickerColors.forEach { (color, name) ->
                 ColorSwatch(
                     color = Color(color.argb),
@@ -860,6 +900,82 @@ fun TextColors(edits: StickerEdits, viewModel: PreviewViewModel, palette: Boolea
             ColorSpectrum(onPick = { argb, moving -> viewModel.setTextColor(argb, picking = moving) })
             Hint(stringResource(R.string.edit_text_again))
         }
+    }
+}
+
+/** A font to pick: its name written in it; filled when chosen. */
+@Composable
+private fun FontChip(name: String, family: FontFamily, selected: Boolean, onClick: () -> Unit) {
+    val colors = AppTheme.colors
+    Text(
+        name,
+        style = AppType.body.copy(fontFamily = family),
+        color = if (selected) colors.background else colors.onBackground,
+        maxLines = 1,
+        modifier = Modifier
+            .clip(AppShapes.round)
+            .background(if (selected) colors.onBackground else colors.surface)
+            .border(Sizes.border, if (selected) colors.onBackground else colors.outline, AppShapes.round)
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .semantics { this.selected = selected }
+            .padding(horizontal = 14.dp, vertical = 6.dp)
+    )
+}
+
+/** An "A" drawn the way the writing is drawn now; each tap moves to the next way. */
+@Composable
+private fun TextStyleButton(style: TextStyle, onClick: () -> Unit) {
+    val colors = AppTheme.colors
+    val ink = colors.onBackground
+    val description = stringResource(R.string.edit_text_style)
+    Box(
+        Modifier
+            .padding(end = Spacing.xs)
+            .size(40.dp)
+            .clip(AppShapes.round)
+            .background(colors.surface)
+            .border(Sizes.border, colors.outline, AppShapes.round)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            Modifier
+                .size(26.dp)
+                .drawBehind {
+                    val letter = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                        textAlign = android.graphics.Paint.Align.CENTER
+                        textSize = size.height * 0.72f
+                        typeface = android.graphics.Typeface.DEFAULT_BOLD
+                    }
+                    val baseline = size.height * 0.76f
+                    drawIntoCanvas { canvas ->
+                        val native = canvas.nativeCanvas
+                        when (style) {
+                            TextStyle.OUTLINE -> {
+                                letter.style = android.graphics.Paint.Style.STROKE
+                                letter.strokeWidth = size.height * 0.12f
+                                letter.color = ink.toArgb()
+                                native.drawText("A", size.width / 2, baseline, letter)
+                                letter.style = android.graphics.Paint.Style.FILL
+                                letter.color = android.graphics.Color.WHITE
+                                native.drawText("A", size.width / 2, baseline, letter)
+                            }
+                            TextStyle.FILLED -> {
+                                drawRoundRect(ink, cornerRadius = CornerRadius(size.height * 0.22f))
+                                letter.color = android.graphics.Color.WHITE
+                                native.drawText("A", size.width / 2, baseline, letter)
+                            }
+                            TextStyle.HOLLOW -> {
+                                letter.style = android.graphics.Paint.Style.STROKE
+                                letter.strokeWidth = size.height * 0.05f
+                                letter.color = ink.toArgb()
+                                native.drawText("A", size.width / 2, baseline, letter)
+                            }
+                        }
+                    }
+                }
+        )
     }
 }
 

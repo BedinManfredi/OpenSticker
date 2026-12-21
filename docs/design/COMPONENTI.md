@@ -71,6 +71,8 @@ Sfondo scurito, componente illuminato con anello `primary`, scheda `surface` (ra
 - **Forma** (`ShapeTile`): riquadro alto 72 dp (raggio 12) con la sagoma, il nome sotto; tre per riga. Sullo sticker la forma ha il contorno tratteggiato `primary` e quattro maniglie tonde bianche bordate `primary`.
 - **Scelta grande** (`BigChoice`): due per riga, alte 52 dp con icona e nome; scelta piena `onBackground`, altrimenti `surface` con bordo.
 - **Icona tonda** (`RoundIcon`): cerchio 40 dp `surface` con bordo `outline`; spenta, icona `outline`. Così sono ↶ ↷ (`UndoButtons`).
+- **Font** (`FontChip`): pillola col nome scritto nel suo font; scelto, piena `onBackground`. La fila scorre in orizzontale sopra i colori.
+- **Stile della scritta** (`TextStyleButton`): cerchio 40 dp con una «A» disegnata nello stile attuale (bordo, riquadro pieno, solo contorno); ogni tocco passa al successivo.
 - **Cestino della scritta** (`TextBin`): cerchio 64 dp `danger` con cestino bianco, 76 dp quando la scritta ci passa sopra.
 - **Colore** (`ColorSwatch`): cerchio pieno del colore con bordo `outline`; scelto, anello `accent` attorno. "Nessuno" è un cerchio vuoto barrato in `danger`. «Altro» (`OtherColorSwatch`) è un cerchio arcobaleno con un "+" bianco al centro, o il colore scelto dalla tavolozza.
 - **Tavolozza** (`ColorSpectrum`): rettangolo alto 120 dp (raggio 12), arcobaleno da sinistra a destra, più chiaro in alto e più scuro in basso; il punto scelto è un cerchio del colore con bordo bianco.

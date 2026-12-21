@@ -100,6 +100,13 @@
     <string name="edit_color_other">Altro</string>
     <string name="edit_text_again">Tocca lo sticker per scrivere ancora</string>
     <string name="edit_text_bin">Lasciala sul cestino per toglierla</string>
+    <string name="edit_font_classic">Classico</string>
+    <string name="edit_font_comic">Fumetto</string>
+    <string name="edit_font_script">Corsivo</string>
+    <string name="edit_font_marker">Pennarello</string>
+    <string name="edit_font_tall">Alto</string>
+    <string name="edit_font_pixel">Pixel</string>
+    <string name="edit_text_style">Stile della scritta</string>
     <string name="preview_black_title">È uscita tutta nera</string>
     <string name="preview_black_text">Succede quando l\'app che stavi usando non lascia catturare lo schermo, per esempio un video protetto a schermo intero. Prova in un altro punto o con un\'altra app.</string>
     <string name="preview_black_retry">Riprova</string>

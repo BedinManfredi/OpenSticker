@@ -98,6 +98,13 @@
     <string name="edit_color_other">Andere</string>
     <string name="edit_text_again">Tippe auf den Sticker, um weiterzuschreiben</string>
     <string name="edit_text_bin">Lass ihn auf dem Papierkorb los, um ihn zu löschen</string>
+    <string name="edit_font_classic">Klassisch</string>
+    <string name="edit_font_comic">Comic</string>
+    <string name="edit_font_script">Schreibschrift</string>
+    <string name="edit_font_marker">Marker</string>
+    <string name="edit_font_tall">Hoch</string>
+    <string name="edit_font_pixel">Pixel</string>
+    <string name="edit_text_style">Textstil</string>
     <string name="preview_black_title">Alles ist schwarz geworden</string>
     <string name="preview_black_text">Das passiert, wenn die App, die du benutzt hast, keine Bildschirmaufnahme erlaubt, zum Beispiel ein geschütztes Video im Vollbild. Versuch es woanders oder mit einer anderen App.</string>
     <string name="preview_black_retry">Noch mal</string>

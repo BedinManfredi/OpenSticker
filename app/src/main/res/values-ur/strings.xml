@@ -98,6 +98,13 @@
     <string name="edit_color_other">دیگر</string>
     <string name="edit_text_again">لکھنا جاری رکھنے کے لیے اسٹیکر پر ٹیپ کریں</string>
     <string name="edit_text_bin">حذف کرنے کے لیے کوڑے دان پر چھوڑیں</string>
+    <string name="edit_font_classic">کلاسک</string>
+    <string name="edit_font_comic">کامک</string>
+    <string name="edit_font_script">ترچھا</string>
+    <string name="edit_font_marker">مارکر</string>
+    <string name="edit_font_tall">لمبا</string>
+    <string name="edit_font_pixel">پکسل</string>
+    <string name="edit_text_style">تحریر کا انداز</string>
     <string name="preview_black_title">سب کچھ کالا آیا</string>
     <string name="preview_black_text">ایسا تب ہوتا ہے جب آپ جس ایپ میں تھے وہ اسکرین کیپچر نہیں ہونے دیتی، جیسے فل اسکرین میں محفوظ ویڈیو۔ کہیں اور یا کسی اور ایپ میں آزمائیں۔</string>
     <string name="preview_black_retry">دوبارہ کوشش کریں</string>

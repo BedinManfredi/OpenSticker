@@ -98,6 +98,13 @@
     <string name="edit_color_other">Diğer</string>
     <string name="edit_text_again">Yazmaya devam etmek için çıkartmaya dokun</string>
     <string name="edit_text_bin">Silmek için çöp kutusunun üstüne bırak</string>
+    <string name="edit_font_classic">Klasik</string>
+    <string name="edit_font_comic">Çizgi roman</string>
+    <string name="edit_font_script">El yazısı</string>
+    <string name="edit_font_marker">Keçeli kalem</string>
+    <string name="edit_font_tall">Uzun</string>
+    <string name="edit_font_pixel">Piksel</string>
+    <string name="edit_text_style">Yazı stili</string>
     <string name="preview_black_title">Her şey siyah çıktı</string>
     <string name="preview_black_text">Kullandığın uygulama ekranın kaydedilmesine izin vermediğinde olur, örneğin tam ekran korumalı bir video. Başka bir yerde ya da başka bir uygulamada dene.</string>
     <string name="preview_black_retry">Tekrar dene</string>
