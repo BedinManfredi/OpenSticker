@@ -14,7 +14,7 @@ OpenSticker is an Android app that records an area of the screen and turns it in
 
 ## Who is responsible
 
-Manfredi Bedin, Italy. Contact: [CONTACT EMAIL]. You can also open an issue at <https://github.com/BedinManfredi/OpenSticker/issues> (it is public: do not write personal data there).
+Manfredi Bedin, Italy. Contact: <manfredi.apps@gmail.com>. You can also open an issue at <https://github.com/BedinManfredi/OpenSticker/issues> (it is public: do not write personal data there).
 
 ## What the app uses, and why
 
@@ -74,4 +74,4 @@ If this policy changes, the new version is published here with a new date. If so
 
 ## Contact
 
-[CONTACT EMAIL], or an issue at <https://github.com/BedinManfredi/OpenSticker/issues>.
+<manfredi.apps@gmail.com>, or an issue at <https://github.com/BedinManfredi/OpenSticker/issues>.

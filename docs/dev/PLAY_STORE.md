@@ -15,7 +15,7 @@ Requisiti di Google controllati il 21/12/2026. Cambiano spesso: ricontrollarli p
 - **12 tester**: Manfredi li trova.
 - **Gratis per sempre**, senza pubblicità né acquisti: su Play si dichiara non commerciante (21/12/2026).
 - **Codice: tutti i diritti riservati** (`LICENSE`), pubblico solo da leggere (21/12/2026).
-- **Email di contatto**: un indirizzo nuovo, comune a tutte le app di Manfredi; da inserire in `PRIVACY*.md` e `TERMS*.md` al posto del segnaposto.
+- **Email di contatto**: manfredi.apps@gmail.com, comune a tutte le app di Manfredi (21/12/2026). È nei documenti legali e va nella scheda dello store.
 
 ## 1. Account sviluppatore
 
@@ -135,7 +135,7 @@ Da fare nel commit che precede il primo rilascio in produzione:
 - [x] Decisione su Sentry (solo fino al lancio, mai nella versione Play)
 - [x] Lingue confermate
 - [ ] Codice pronto (tabella del punto 2). Fatti il 21/12/2026, da provare sul telefono: API 36, varianti `github`/`play`, `.aab`, R8, 10 lingue. Destra-sinistra e tour fatti dopo, stessa data. Resta: versione 1.0.
-- [ ] Documenti legali pubblicati (bozze pronte il 21/12/2026: privacy, termini, licenze; restano l'email di contatto e il link nelle Impostazioni)
+- [ ] Documenti legali pubblicati (bozze pronte il 21/12/2026: privacy, termini, licenze; con email e link nelle Impostazioni; da pubblicare con la scheda)
 - [ ] Testi e grafica della scheda
 - [ ] Moduli della console compilati
 - [ ] Video del servizio in primo piano

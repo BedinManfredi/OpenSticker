@@ -51,4 +51,4 @@ How the app handles data is explained in the [privacy policy](PRIVACY.md).
 
 ## 10. Contact
 
-[CONTACT EMAIL], or an issue at <https://github.com/BedinManfredi/OpenSticker/issues>.
+<manfredi.apps@gmail.com>, or an issue at <https://github.com/BedinManfredi/OpenSticker/issues>.

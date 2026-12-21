@@ -7,7 +7,7 @@ _Ultimo aggiornamento: 21/12/2026_
 Bozze scritte da Claude, non riviste da un avvocato. Dettagli e risposte per la console in `docs/dev/PLAY_STORE.md` (sezione "Documenti legali").
 - `PRIVACY.md` / `PRIVACY.it.md` riviste: ML Kit per "Soggetto" (dati tecnici a Google, mai la foto), versione GitHub (controllo versione, Sentry con server in Germania, 90 giorni), base giuridica, diritti, sicurezza.
 - Nuovi `TERMS.md` / `TERMS.it.md` (termini d'uso), `NOTICES.md` (licenze di font e librerie) e `LICENSE` (codice: tutti i diritti riservati, scelta di Manfredi).
-- Decisioni di Manfredi: app gratis per sempre, senza pubblicità né acquisti, quindi su Play "non commerciante"; email di contatto nuova, comune a tutte le sue app, **ancora da inserire** al posto del segnaposto nei documenti.
+- Decisioni di Manfredi: app gratis per sempre, senza pubblicità né acquisti, quindi su Play "non commerciante"; email di contatto manfredi.apps@gmail.com, comune a tutte le sue app, inserita nei documenti.
 - App (mockup "Privacy, termini e licenze dentro l'app" confermato il 21/12/2026): nelle Impostazioni, scheda App sotto Lingua, tre righe Privacy, Termini d'uso, Licenze che aprono la pagina su GitHub nel browser (italiana se il telefono è in italiano, altrimenti inglese). Testi in tutte le 12 lingue, tradotti da Claude. I pacchetti dicono a WhatsApp gli indirizzi di privacy e termini (campi prima vuoti). Compilato dalla Action, **mai provato su un telefono**. Da controllare: che le tre righe aprano le pagine giuste in italiano e in un'altra lingua; che nei dettagli di un pacchetto in WhatsApp compaiano i link (va tolto e riaggiunto); che in arabo l'icona della freccia sia al posto giusto.
 
 ## Modificare lo sticker: una pagina per ogni strumento (21/12/2026)
