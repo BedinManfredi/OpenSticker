@@ -106,6 +106,7 @@ Obbligatoria: l'app usa `RECORD_AUDIO`. File `PRIVACY.md` (inglese) e `PRIVACY.i
 
 Da fare nel commit che precede il primo rilascio in produzione:
 
+- **Passaggio di chi ha la versione GitHub.** Prima di togliere tutto si pubblica un'ultima Release GitHub (variante `github`): l'avviso di versione nuova la propone come sempre, e da lì in poi l'avviso dice che l'app è sul Play Store e apre la sua pagina. Con la stessa chiave di firma Play installa sopra senza perdere niente. La variante `github` resta in quella Release finché serve; poi non se ne pubblicano altre.
 - Togliere la variante `github`, `UpdateRepository`, il pop-up nella home e le stringhe `update_*` (le norme Play vietano aggiornamenti fuori dallo store).
 - Togliere Sentry: `CrashRepository.send()`, il pulsante "Invia segnalazione", il DSN in `app/build.gradle.kts` e il permesso `INTERNET`. Resta "Copia dettagli". Aggiornare la sezione Sentry di `RELEASE.md`.
 - Togliere dal primo avvio l'aiuto "Consenti impostazioni con limitazioni" e il collegamento alla pagina dell'app (da Play non serve). Aggiornare `docs/design/UX.md`.
