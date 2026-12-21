@@ -151,6 +151,13 @@
     <string name="settings_app">App</string>
     <string name="settings_language_title">Idioma</string>
     <string name="settings_language_text">Segue o idioma do celular</string>
+    <string name="settings_privacy_title">Privacidade</string>
+    <string name="settings_privacy_text">O que o app faz com seus dados</string>
+    <string name="settings_terms_title">Termos de uso</string>
+    <string name="settings_terms_text">As regras para usar o app</string>
+    <string name="settings_licenses_title">Licenças</string>
+    <string name="settings_licenses_text">Fontes e programas de outros usados no app</string>
+    <string name="settings_link_failed">Não dá para abrir a página: nenhum navegador encontrado</string>
     <string name="settings_help">Ajuda</string>
     <string name="settings_tour_title">Rever o tour</string>
     <string name="settings_tour_text">Como funcionam a moldura e os pacotes</string>

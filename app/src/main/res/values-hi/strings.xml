@@ -151,6 +151,13 @@
     <string name="settings_app">ऐप</string>
     <string name="settings_language_title">भाषा</string>
     <string name="settings_language_text">फ़ोन की भाषा के हिसाब से</string>
+    <string name="settings_privacy_title">निजता</string>
+    <string name="settings_privacy_text">ऐप आपके डेटा के साथ क्या करता है</string>
+    <string name="settings_terms_title">उपयोग की शर्तें</string>
+    <string name="settings_terms_text">ऐप इस्तेमाल करने के नियम</string>
+    <string name="settings_licenses_title">लाइसेंस</string>
+    <string name="settings_licenses_text">ऐप में इस्तेमाल हुए दूसरों के फ़ॉन्ट और प्रोग्राम</string>
+    <string name="settings_link_failed">पेज नहीं खुल रहा: कोई ब्राउज़र नहीं मिला</string>
     <string name="settings_help">मदद</string>
     <string name="settings_tour_title">टूर फिर से देखें</string>
     <string name="settings_tour_text">फ़्रेम और पैक कैसे काम करते हैं</string>

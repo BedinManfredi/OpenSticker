@@ -151,6 +151,13 @@
     <string name="settings_app">App</string>
     <string name="settings_language_title">Idioma</string>
     <string name="settings_language_text">Sigue el idioma del teléfono</string>
+    <string name="settings_privacy_title">Privacidad</string>
+    <string name="settings_privacy_text">Qué hace la app con tus datos</string>
+    <string name="settings_terms_title">Términos de uso</string>
+    <string name="settings_terms_text">Las reglas para usar la app</string>
+    <string name="settings_licenses_title">Licencias</string>
+    <string name="settings_licenses_text">Fuentes y programas de otros que usa la app</string>
+    <string name="settings_link_failed">No se puede abrir la página: no hay navegador</string>
     <string name="settings_help">Ayuda</string>
     <string name="settings_tour_title">Ver de nuevo el recorrido</string>
     <string name="settings_tour_text">Cómo funcionan el marco y los paquetes</string>

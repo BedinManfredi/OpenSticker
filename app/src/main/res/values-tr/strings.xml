@@ -151,6 +151,13 @@
     <string name="settings_app">Uygulama</string>
     <string name="settings_language_title">Dil</string>
     <string name="settings_language_text">Telefonun dilini kullanır</string>
+    <string name="settings_privacy_title">Gizlilik</string>
+    <string name="settings_privacy_text">Uygulama verilerinle ne yapar</string>
+    <string name="settings_terms_title">Kullanım koşulları</string>
+    <string name="settings_terms_text">Uygulamayı kullanma kuralları</string>
+    <string name="settings_licenses_title">Lisanslar</string>
+    <string name="settings_licenses_text">Uygulamadaki başkalarına ait yazı tipleri ve programlar</string>
+    <string name="settings_link_failed">Sayfa açılamıyor: tarayıcı yok</string>
     <string name="settings_help">Yardım</string>
     <string name="settings_tour_title">Turu yeniden izle</string>
     <string name="settings_tour_text">Çerçeve ve paketler nasıl çalışır</string>

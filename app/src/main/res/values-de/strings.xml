@@ -151,6 +151,13 @@
     <string name="settings_app">App</string>
     <string name="settings_language_title">Sprache</string>
     <string name="settings_language_text">Folgt der Sprache des Handys</string>
+    <string name="settings_privacy_title">Datenschutz</string>
+    <string name="settings_privacy_text">Was die App mit deinen Daten macht</string>
+    <string name="settings_terms_title">Nutzungsbedingungen</string>
+    <string name="settings_terms_text">Die Regeln für die App</string>
+    <string name="settings_licenses_title">Lizenzen</string>
+    <string name="settings_licenses_text">Schriften und Programme anderer in der App</string>
+    <string name="settings_link_failed">Seite lässt sich nicht öffnen: kein Browser gefunden</string>
     <string name="settings_help">Hilfe</string>
     <string name="settings_tour_title">Rundgang noch mal ansehen</string>
     <string name="settings_tour_text">Wie Rahmen und Pakete funktionieren</string>

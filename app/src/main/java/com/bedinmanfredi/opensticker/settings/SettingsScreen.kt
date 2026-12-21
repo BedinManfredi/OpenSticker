@@ -2,38 +2,47 @@ package com.bedinmanfredi.opensticker.settings
 
 import android.Manifest
 import android.app.StatusBarManager
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.graphics.drawable.Icon
+import android.graphics.drawable.Icon as TileIcon
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bedinmanfredi.opensticker.R
+import com.bedinmanfredi.opensticker.data.LegalLinks
 import com.bedinmanfredi.opensticker.data.ThemeMode
 import com.bedinmanfredi.opensticker.recording.RecordTileService
 import com.bedinmanfredi.opensticker.ui.components.AppCard
@@ -161,6 +170,22 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = viewModel(
                     title = stringResource(R.string.settings_language_title),
                     detail = stringResource(R.string.settings_language_text)
                 )
+                val locale = LocalConfiguration.current.locales[0]
+                LegalRow(
+                    title = stringResource(R.string.settings_privacy_title),
+                    detail = stringResource(R.string.settings_privacy_text),
+                    url = LegalLinks.privacy(locale)
+                )
+                LegalRow(
+                    title = stringResource(R.string.settings_terms_title),
+                    detail = stringResource(R.string.settings_terms_text),
+                    url = LegalLinks.terms(locale)
+                )
+                LegalRow(
+                    title = stringResource(R.string.settings_licenses_title),
+                    detail = stringResource(R.string.settings_licenses_text),
+                    url = LegalLinks.NOTICES
+                )
             }
 
             Text(
@@ -172,6 +197,34 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = viewModel(
             )
         }
     }
+}
+
+/** A row that opens one of the public legal pages in the browser. */
+@Composable
+private fun LegalRow(title: String, detail: String, url: String) {
+    val context = LocalContext.current
+    HorizontalDivider(color = AppTheme.colors.outline)
+    ListRow(
+        title = title,
+        detail = detail,
+        modifier = Modifier
+            .clickable(role = Role.Button) {
+                try {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                } catch (_: ActivityNotFoundException) {
+                    Toast.makeText(context, R.string.settings_link_failed, Toast.LENGTH_SHORT).show()
+                }
+            }
+            .padding(vertical = Spacing.xs),
+        trailing = {
+            Icon(
+                painter = painterResource(R.drawable.ic_open_external),
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = AppTheme.colors.onSurfaceVariant
+            )
+        }
+    )
 }
 
 @Composable
@@ -189,7 +242,7 @@ private fun requestTile(context: Context) {
     statusBarManager.requestAddTileService(
         ComponentName(context, RecordTileService::class.java),
         context.getString(R.string.app_name),
-        Icon.createWithResource(context, R.drawable.ic_tile),
+        TileIcon.createWithResource(context, R.drawable.ic_tile),
         context.mainExecutor
     ) { result ->
         val message = when (result) {

@@ -2,6 +2,14 @@
 
 _Ultimo aggiornamento: 21/12/2026_
 
+## Documenti legali per il Play Store (21/12/2026)
+
+Bozze scritte da Claude, non riviste da un avvocato. Dettagli e risposte per la console in `docs/dev/PLAY_STORE.md` (sezione "Documenti legali").
+- `PRIVACY.md` / `PRIVACY.it.md` riviste: ML Kit per "Soggetto" (dati tecnici a Google, mai la foto), versione GitHub (controllo versione, Sentry con server in Germania, 90 giorni), base giuridica, diritti, sicurezza.
+- Nuovi `TERMS.md` / `TERMS.it.md` (termini d'uso), `NOTICES.md` (licenze di font e librerie) e `LICENSE` (codice: tutti i diritti riservati, scelta di Manfredi).
+- Decisioni di Manfredi: app gratis per sempre, senza pubblicità né acquisti, quindi su Play "non commerciante"; email di contatto nuova, comune a tutte le sue app, **ancora da inserire** al posto del segnaposto nei documenti.
+- App (mockup "Privacy, termini e licenze dentro l'app" confermato il 21/12/2026): nelle Impostazioni, scheda App sotto Lingua, tre righe Privacy, Termini d'uso, Licenze che aprono la pagina su GitHub nel browser (italiana se il telefono è in italiano, altrimenti inglese). Testi in tutte le 12 lingue, tradotti da Claude. I pacchetti dicono a WhatsApp gli indirizzi di privacy e termini (campi prima vuoti). Compilato dalla Action, **mai provato su un telefono**. Da controllare: che le tre righe aprano le pagine giuste in italiano e in un'altra lingua; che nei dettagli di un pacchetto in WhatsApp compaiano i link (va tolto e riaggiunto); che in arabo l'icona della freccia sia al posto giusto.
+
 ## Modificare lo sticker: una pagina per ogni strumento (21/12/2026)
 
 Dopo la prova della 0.1.98 e gli esempi di altre app (sezioni "Esempi da altre app", "Come si arriva agli strumenti", "Dove mettere gli strumenti" e "Le pagine degli strumenti" sulla tela), Manfredi ha scelto la riga A e le pagine degli strumenti (21/12/2026). Versione 0.1.101 (APK 4,4 MB). Compilato dalla Action, **mai provato su un telefono**.

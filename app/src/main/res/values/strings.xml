@@ -163,6 +163,13 @@
     <string name="settings_app">App</string>
     <string name="settings_language_title">Language</string>
     <string name="settings_language_text">Follows the phone language</string>
+    <string name="settings_privacy_title">Privacy</string>
+    <string name="settings_privacy_text">What the app does with your data</string>
+    <string name="settings_terms_title">Terms of use</string>
+    <string name="settings_terms_text">The rules for using the app</string>
+    <string name="settings_licenses_title">Licenses</string>
+    <string name="settings_licenses_text">Fonts and programs by others used in the app</string>
+    <string name="settings_link_failed">Can\'t open the page: no browser found</string>
     <string name="settings_version" translatable="false">OpenSticker %1$s</string>
 
     <string name="settings_help">Help</string>

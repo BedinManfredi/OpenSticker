@@ -151,6 +151,13 @@
     <string name="settings_app">ایپ</string>
     <string name="settings_language_title">زبان</string>
     <string name="settings_language_text">فون کی زبان کے مطابق</string>
+    <string name="settings_privacy_title">رازداری</string>
+    <string name="settings_privacy_text">ایپ آپ کے ڈیٹا کے ساتھ کیا کرتی ہے</string>
+    <string name="settings_terms_title">استعمال کی شرائط</string>
+    <string name="settings_terms_text">ایپ استعمال کرنے کے اصول</string>
+    <string name="settings_licenses_title">لائسنس</string>
+    <string name="settings_licenses_text">ایپ میں استعمال ہونے والے دوسروں کے فونٹ اور پروگرام</string>
+    <string name="settings_link_failed">صفحہ نہیں کھل سکا: کوئی براؤزر نہیں ملا</string>
     <string name="settings_help">مدد</string>
     <string name="settings_tour_title">ٹور دوبارہ دیکھیں</string>
     <string name="settings_tour_text">فریم اور پیک کیسے کام کرتے ہیں</string>

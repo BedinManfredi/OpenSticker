@@ -151,6 +151,13 @@
     <string name="settings_app">التطبيق</string>
     <string name="settings_language_title">اللغة</string>
     <string name="settings_language_text">تتبع لغة الهاتف</string>
+    <string name="settings_privacy_title">الخصوصية</string>
+    <string name="settings_privacy_text">ماذا يفعل التطبيق ببياناتك</string>
+    <string name="settings_terms_title">شروط الاستخدام</string>
+    <string name="settings_terms_text">قواعد استخدام التطبيق</string>
+    <string name="settings_licenses_title">التراخيص</string>
+    <string name="settings_licenses_text">خطوط وبرامج لآخرين مستخدمة في التطبيق</string>
+    <string name="settings_link_failed">تعذّر فتح الصفحة: لا يوجد متصفح</string>
     <string name="settings_help">مساعدة</string>
     <string name="settings_tour_title">إعادة الجولة</string>
     <string name="settings_tour_text">كيف يعمل الإطار والحزم</string>

@@ -151,6 +151,13 @@
     <string name="settings_app">Приложение</string>
     <string name="settings_language_title">Язык</string>
     <string name="settings_language_text">Как язык телефона</string>
+    <string name="settings_privacy_title">Конфиденциальность</string>
+    <string name="settings_privacy_text">Что приложение делает с вашими данными</string>
+    <string name="settings_terms_title">Условия использования</string>
+    <string name="settings_terms_text">Правила пользования приложением</string>
+    <string name="settings_licenses_title">Лицензии</string>
+    <string name="settings_licenses_text">Шрифты и программы других авторов в приложении</string>
+    <string name="settings_link_failed">Не удаётся открыть страницу: нет браузера</string>
     <string name="settings_help">Помощь</string>
     <string name="settings_tour_title">Пройти обзор снова</string>
     <string name="settings_tour_text">Как работают рамка и наборы</string>

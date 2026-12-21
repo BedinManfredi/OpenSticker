@@ -157,6 +157,13 @@
     <string name="settings_app">App</string>
     <string name="settings_language_title">Lingua</string>
     <string name="settings_language_text">Segue la lingua del telefono</string>
+    <string name="settings_privacy_title">Privacy</string>
+    <string name="settings_privacy_text">Cosa fa l\'app con i tuoi dati</string>
+    <string name="settings_terms_title">Termini d\'uso</string>
+    <string name="settings_terms_text">Le regole per usare l\'app</string>
+    <string name="settings_licenses_title">Licenze</string>
+    <string name="settings_licenses_text">Font e programmi di altri usati nell\'app</string>
+    <string name="settings_link_failed">Non riesco ad aprire la pagina: manca un browser</string>
 
     <string name="settings_help">Aiuto</string>
     <string name="settings_tour_title">Rivedi il tour</string>

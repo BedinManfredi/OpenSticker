@@ -9,6 +9,7 @@ import android.database.MatrixCursor
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import com.bedinmanfredi.opensticker.R
+import com.bedinmanfredi.opensticker.data.LegalLinks
 import java.io.File
 
 /** Provider read by WhatsApp, following the contract of the official sticker sample app. */
@@ -90,7 +91,8 @@ class StickerContentProvider : ContentProvider() {
             addRow(
                 arrayOf<Any>(
                     pack.id, pack.name, StickerPackRepository.PUBLISHER, StickerPackRepository.TRAY_FILE,
-                    "", "", "", "", "", "",
+                    // Store links, publisher email and website stay empty; WhatsApp shows the two legal pages.
+                    "", "", "", "", LegalLinks.PRIVACY_EN, LegalLinks.TERMS_EN,
                     // Grows on every change (add, delete, rename), so WhatsApp reloads the pack.
                     pack.version.toString(),
                     0,

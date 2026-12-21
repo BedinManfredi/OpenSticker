@@ -151,6 +151,13 @@
     <string name="settings_app">Aplikasi</string>
     <string name="settings_language_title">Bahasa</string>
     <string name="settings_language_text">Mengikuti bahasa ponsel</string>
+    <string name="settings_privacy_title">Privasi</string>
+    <string name="settings_privacy_text">Apa yang dilakukan aplikasi dengan datamu</string>
+    <string name="settings_terms_title">Ketentuan penggunaan</string>
+    <string name="settings_terms_text">Aturan untuk memakai aplikasi</string>
+    <string name="settings_licenses_title">Lisensi</string>
+    <string name="settings_licenses_text">Font dan program milik orang lain di aplikasi</string>
+    <string name="settings_link_failed">Halaman tidak bisa dibuka: tidak ada browser</string>
     <string name="settings_help">Bantuan</string>
     <string name="settings_tour_title">Lihat tur lagi</string>
     <string name="settings_tour_text">Cara kerja bingkai dan paket</string>

@@ -151,6 +151,13 @@
     <string name="settings_app">Appli</string>
     <string name="settings_language_title">Langue</string>
     <string name="settings_language_text">Suit la langue du téléphone</string>
+    <string name="settings_privacy_title">Confidentialité</string>
+    <string name="settings_privacy_text">Ce que l\'appli fait de tes données</string>
+    <string name="settings_terms_title">Conditions d\'utilisation</string>
+    <string name="settings_terms_text">Les règles pour utiliser l\'appli</string>
+    <string name="settings_licenses_title">Licences</string>
+    <string name="settings_licenses_text">Polices et programmes d\'autres utilisés dans l\'appli</string>
+    <string name="settings_link_failed">Impossible d\'ouvrir la page : aucun navigateur</string>
     <string name="settings_help">Aide</string>
     <string name="settings_tour_title">Revoir la visite</string>
     <string name="settings_tour_text">Comment marchent le cadre et les packs</string>
