@@ -4,7 +4,7 @@ _Ultimo aggiornamento: 21/12/2026_
 
 ## Modificare lo sticker (21/12/2026)
 
-Mockup "Modificare lo sticker: forma, soggetto, contorno, scritta" confermati il 21/12/2026 (strumenti subito nell'anteprima, senza pagina a parte). Nell'anteprima, sotto lo sticker, c'è una riga di strumenti; toccandone uno si apre il suo pannello, "Fatto" lo chiude, un pallino blu segna quelli in uso. Si possono usare insieme. Dettagli in `docs/dev/STICKER_WHATSAPP.md`. Compilato dalla Action, **mai provato su un telefono**.
+Mockup "Modificare lo sticker: forma, soggetto, contorno, scritta" confermati il 21/12/2026 (strumenti subito nell'anteprima, senza pagina a parte). Nell'anteprima, sotto lo sticker, c'è una riga di strumenti; toccandone uno si apre il suo pannello, "Fatto" lo chiude, un pallino blu segna quelli in uso. Si possono usare insieme. Dettagli in `docs/dev/STICKER_WHATSAPP.md`. Versione 0.1.98 (APK da 4,4 MB: 1,2 MB in più per ML Kit). Compilato dalla Action, **mai provato su un telefono**.
 
 - **Forma**: quadrato, arrotondato, cerchio, cuore, stella, fumetto. Se il video o la foto non riempiono il quadrato, alla prima forma vengono ingranditi.
 - **A mano**: si disegna col dito attorno a quello che si vuole tenere; "Ricomincia" torna al quadrato.
