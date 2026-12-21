@@ -302,7 +302,8 @@ fun StickerSquare(
                                 onTextTap()
                             }
                         }
-                        null -> {
+                        // In the border's page the fingers move the picture, as on the main page.
+                        EditTool.BORDER, null -> {
                             var moved = false
                             // A finger that travels is scrolling the page, not tapping.
                             var travelled = false
@@ -324,7 +325,7 @@ fun StickerSquare(
                             } while (event.changes.any { it.pressed })
                             // A tap on the writing opens it again, to change it or take it away.
                             val written = text
-                            if (!moved && !travelled && hasText && written != null) {
+                            if (tool == null && !moved && !travelled && hasText && written != null) {
                                 val x = down.position.x / size.width
                                 val y = down.position.y / size.height
                                 val onText = abs(x - written.x) < TEXT_HALF_WIDTH && abs(y - written.y) < written.size
