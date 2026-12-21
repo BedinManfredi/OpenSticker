@@ -1,6 +1,7 @@
 package com.bedinmanfredi.opensticker.data
 
 import android.content.Context
+import com.bedinmanfredi.opensticker.BuildConfig
 import java.net.HttpURLConnection
 import java.net.URL
 import org.json.JSONObject
@@ -13,8 +14,8 @@ data class AvailableUpdate(val versionName: String, val downloadUrl: String)
  * versionCode of the APK they carry (both come from the CI run number), so comparing N with the
  * installed versionCode tells whether an update exists.
  *
- * Temporary: this exists only while the app is distributed through GitHub Releases. Once the app is
- * on a public store, remove it together with the INTERNET permission (the store handles updates).
+ * Temporary: this exists only in the "github" build, while the app is distributed through GitHub
+ * Releases. On Play launch day remove it together with the "github" flavor (see docs/dev/PLAY_STORE.md).
  */
 class UpdateRepository(context: Context) {
 
@@ -22,6 +23,8 @@ class UpdateRepository(context: Context) {
 
     /** Returns the newer release, or null when up to date or when the check can't be done. */
     fun check(): AvailableUpdate? {
+        // Only the GitHub build looks for updates: on Google Play the store handles them.
+        if (!BuildConfig.UPDATE_CHECK) return null
         val connection = URL(LATEST_RELEASE_API).openConnection() as HttpURLConnection
         return try {
             connection.connectTimeout = TIMEOUT_MS

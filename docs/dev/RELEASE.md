@@ -4,8 +4,17 @@
 
 `.github/workflows/build.yml`:
 
-- **A ogni push su `main`** che non tocchi solo `.md` o `docs/`: compila (`./gradlew assembleRelease`) come controllo. Non pubblica niente.
-- **Avvio manuale** (GitHub → Actions → Build APK → Run workflow): compila e pubblica una Release `build-<numero run>` con `OpenSticker.apk`, marcata come latest.
+- **A ogni push su `main`** che non tocchi solo `.md` o `docs/`: compila (`./gradlew assembleGithubRelease bundlePlayRelease`) come controllo. Non pubblica niente.
+- **Avvio manuale** (GitHub → Actions → Build APK → Run workflow): compila e pubblica una Release `build-<numero run>` con `OpenSticker.apk` (variante `github`, da installare) e `OpenSticker-play.aab` (variante `play`, solo da caricare nella Play Console), marcata come latest.
+
+## Varianti
+
+| Variante | File | Cosa ha in più |
+|---|---|---|
+| `github` | `OpenSticker.apk` | Avviso di versione nuova (`UpdateRepository`), "Invia segnalazione" a Sentry, permesso `INTERNET` (in `app/src/github/AndroidManifest.xml`) |
+| `play` | `OpenSticker-play.aab` | Niente: non usa internet. `BuildConfig.UPDATE_CHECK` è `false` e `SENTRY_DSN` è vuoto |
+
+Stesso `applicationId` e stessa firma: una installata sopra l'altra si aggiorna senza perdere niente. La release è ridotta con R8 (`isMinifyEnabled`, `isShrinkResources`, regole in `app/proguard-rules.pro`).
 
 Link fisso all'ultima versione:
 `https://github.com/BedinManfredi/OpenSticker/releases/latest/download/OpenSticker.apk`

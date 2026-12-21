@@ -23,8 +23,9 @@ Leggere questo file per intero prima di qualsiasi modifica, poi il documento di 
 
 ## Stack
 
-- Kotlin 2.0, Jetpack Compose (Material 3), AGP 8.7, Gradle 8.11 (wrapper)
-- `minSdk 29` (Android 10), `targetSdk/compileSdk 35`
+- Kotlin 2.0, Jetpack Compose (Material 3), AGP 8.11, Gradle 8.13 (wrapper)
+- `minSdk 29` (Android 10), `targetSdk/compileSdk 36`
+- Due varianti: `github` (APK delle Release, con avviso di versione nuova e Sentry) e `play` (App Bundle per Google Play, senza internet). Vedi `docs/dev/RELEASE.md`.
 - Nessuna libreria nativa: registrazione con `MediaProjection` + OpenGL ES 2 + `MediaCodec`, WebP animato assemblato in Kotlin
 - Package / applicationId: `com.bedinmanfredi.opensticker`
 
@@ -40,7 +41,7 @@ firma/                                             chiave di firma locale — gi
 
 ## Regole di lavoro
 
-- **Lingua:** codice e commenti in inglese; testi dell'interfaccia nelle risorse, in italiano e inglese; documenti di sviluppo e commit in italiano; `README.md` in inglese con `README.it.md`. Dettagli in `docs/dev/CONVENZIONI.md`.
+- **Lingua:** codice e commenti in inglese; testi dell'interfaccia nelle risorse, in italiano e inglese e tradotti nelle altre lingue dell'app; documenti di sviluppo e commit in italiano; `README.md` in inglese con `README.it.md`. Dettagli in `docs/dev/CONVENZIONI.md`.
 - **Interfaccia:** solo token e componenti del design system (`docs/design/`). Prima il mockup, poi il codice.
 - **Branch:** si lavora direttamente su `main`. Non creare branch.
 - **Piano prima di eseguire:** per lavori non banali Fase 1 (piano, domande) → conferma → Fase 2 (esecuzione).
@@ -48,13 +49,14 @@ firma/                                             chiave di firma locale — gi
 - **Commit e test manuali** a lavoro finito, non tra uno step e l'altro.
 - **File temporanei** (piani .md in root, script di prova, test creati solo per verificare): vanno rimossi a fine lavoro.
 - **Build:** la verifica di compilazione è la GitHub Action, che gira a ogni push su `main` che tocca codice. La Release installabile si pubblica solo avviando la Action a mano (vedi `docs/dev/RELEASE.md`).
-- **Avviso di versione nuova:** esiste solo finché l'app si distribuisce da GitHub. Quando va su uno store pubblico si rimuove, insieme al permesso `INTERNET` (vedi `docs/dev/RELEASE.md`).
+- **Avviso di versione nuova e Sentry:** esistono solo nella variante `github`, finché l'app si distribuisce da GitHub. Il giorno del lancio su Play si tolgono con tutta la variante (vedi `docs/dev/PLAY_STORE.md`).
 - **Aggiornare `docs/STATO.md`** a fine di ogni lavoro (cosa è cambiato, cosa resta da verificare sul telefono).
 - **Aggiornare i doc `docs/dev/`** quando cambia un flusso, un limite o una convenzione descritta lì.
 
 ## Comandi
 
 ```
-./gradlew assembleDebug        build locale (serve Android SDK / Android Studio)
-./gradlew assembleRelease      release: firmata con firma/ se le variabili OPENSTICKER_* sono impostate, altrimenti con la chiave debug
+./gradlew assembleGithubDebug      build locale (serve Android SDK / Android Studio)
+./gradlew assembleGithubRelease    APK per le Release GitHub: firmato con firma/ se le variabili OPENSTICKER_* sono impostate, altrimenti con la chiave debug
+./gradlew bundlePlayRelease        App Bundle (.aab) per Google Play, stessa firma
 ```

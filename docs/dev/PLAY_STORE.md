@@ -119,7 +119,7 @@ Da fare nel commit che precede il primo rilascio in produzione:
 - [ ] Account sviluppatore aperto
 - [x] Decisione su Sentry (solo fino al lancio, mai nella versione Play)
 - [x] Lingue confermate
-- [ ] Codice pronto (tabella del punto 2)
+- [ ] Codice pronto (tabella del punto 2). Fatti il 21/12/2026, da provare sul telefono: API 36, varianti `github`/`play`, `.aab`, R8, 10 lingue. Restano: destra-sinistra, tour, versione 1.0.
 - [ ] Informativa privacy pubblicata
 - [ ] Testi e grafica della scheda
 - [ ] Moduli della console compilati

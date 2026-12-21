@@ -4,7 +4,12 @@ _Ultimo aggiornamento: 21/12/2026_
 
 ## Play Store (21/12/2026)
 
-Deciso di pubblicare su Google Play, in tutto il mondo e in più lingue; dopo il lancio solo da lì. Procedura, decisioni e stato in `docs/dev/PLAY_STORE.md`. Bozze pronte: testi della scheda in `docs/store/SCHEDA.md` (italiano e inglese), informativa privacy in `PRIVACY.md` e `PRIVACY.it.md`. Nessuna modifica al codice ancora. Sentry resta solo nella versione GitHub fino al lancio; la versione Play non lo ha. Lingue confermate (12, con arabo e urdu). Da approvare: testi della scheda. Manfredi deve aprire l'account sviluppatore.
+Deciso di pubblicare su Google Play, in tutto il mondo e in più lingue; dopo il lancio solo da lì. Procedura, decisioni e stato in `docs/dev/PLAY_STORE.md`. Bozze pronte: testi della scheda in `docs/store/SCHEDA.md` (italiano e inglese), informativa privacy in `PRIVACY.md` e `PRIVACY.it.md`. Codice (compilato dalla Action, mai provato su un telefono):
+- **Android 16**: `targetSdk` e `compileSdk` 36, AGP 8.11, Gradle 8.13.
+- **Due varianti**: `github` (l'APK di sempre, con avviso di versione nuova e Sentry) e `play` (`.aab` senza internet). La Release ora contiene anche `OpenSticker-play.aab`.
+- **R8 acceso**: app più piccola, ma è il cambiamento più rischioso. Da controllare: tutto il giro (cornice, Auto, registrazione, foto, anteprima con suono, crea sticker, aggiungi a WhatsApp, Crea da galleria, tour), perché R8 può rompere cose che compilano bene.
+- **10 lingue nuove**: spagnolo, portoghese, francese, tedesco, russo, turco, arabo, hindi, indonesiano, urdu. Tradotte da Claude, non rilette da madrelingua. Da Android 13 la lingua dell'app si sceglie anche da Impostazioni → App → OpenSticker → Lingua. Arabo e urdu per ora restano con l'interfaccia da sinistra a destra (il giro destra-sinistra va prima disegnato).
+- Da controllare anche: dimensione del nuovo APK rispetto ai ~20 MB di prima; con il telefono in spagnolo o tedesco che i testi più lunghi non escano dai pulsanti e dalla barra della cornice. Sentry resta solo nella versione GitHub fino al lancio; la versione Play non lo ha. Lingue confermate (12, con arabo e urdu). Da approvare: testi della scheda. Manfredi deve aprire l'account sviluppatore.
 
 ## Fatto e verificato sul telefono
 

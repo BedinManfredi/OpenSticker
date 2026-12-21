@@ -48,8 +48,9 @@ jobs:
           OPENSTICKER_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon --stacktrace
-          cp app/build/outputs/apk/release/app-release.apk OpenSticker.apk
+          ./gradlew assembleGithubRelease bundlePlayRelease --no-daemon --stacktrace
+          cp app/build/outputs/apk/github/release/app-github-release.apk OpenSticker.apk
+          cp app/build/outputs/bundle/playRelease/app-play-release.aab OpenSticker-play.aab
 
       - name: Release
         if: github.event_name == 'workflow_dispatch'
@@ -57,6 +58,8 @@ jobs:
         with:
           tag_name: build-${{ github.run_number }}
           name: OpenSticker 0.1.${{ github.run_number }}
-          body: "Download OpenSticker.apk below to install."
-          files: OpenSticker.apk
+          body: "Download OpenSticker.apk below to install. OpenSticker-play.aab is the Google Play build, for the Play Console only."
+          files: |
+            OpenSticker.apk
+            OpenSticker-play.aab
           make_latest: true
