@@ -10,6 +10,7 @@ Requisiti di Google controllati il 21/12/2026. Cambiano spesso: ricontrollarli p
 - **Tutto il mondo**, non solo l'Italia.
 - **Quante più lingue possibile** (elenco proposto sotto, da confermare).
 - **Tour completo ed esaustivo** prima del lancio.
+- **Sentry solo fino al lancio.** Resta nella versione GitHub finché l'app non è pubblicata; la versione Play non lo ha mai, così l'app su Play non usa internet e non raccoglie dati. Al lancio sparisce del tutto.
 - **Account personale** Google Play, ancora da aprire.
 - **12 tester**: Manfredi li trova.
 
@@ -25,13 +26,12 @@ Requisiti di Google controllati il 21/12/2026. Cambiano spesso: ricontrollarli p
 |---|---|---|
 | `targetSdk` e `compileSdk` 36 (Android 16) | Obbligatorio per app nuove e aggiornamenti dal 31/8/2026 | Su schermi grandi (tablet, pieghevoli aperti) Android 16 ignora il blocco in verticale: l'overlay assume il verticale, va almeno controllato che non si rompa. Edge-to-edge già attivo in tutte le activity. |
 | Action produce anche `.aab` (`bundleRelease`) | Play accetta solo App Bundle | L'APK per GitHub resta fino al lancio. |
-| Versione per Play senza avviso di versione nuova | Le norme Play vietano di proporre aggiornamenti fuori dallo store, anche nel test chiuso | Due varianti di build (`github` e `play`): solo `github` chiede a GitHub l'ultima Release. Al lancio resta solo `play`. |
+| Versione per Play senza avviso di versione nuova e senza Sentry | Le norme Play vietano di proporre aggiornamenti fuori dallo store, anche nel test chiuso; senza Sentry il modulo sui dati dice "nessun dato raccolto" | Due varianti di build (`github` e `play`): solo `github` chiede a GitHub l'ultima Release e ha "Invia segnalazione". La variante `play` non ha il permesso `INTERNET`. Al lancio resta solo `play`. |
 | R8 e riduzione delle risorse | APK oggi ~20 MB | Servono regole `proguard` per il `ContentProvider` e le classi chiamate per nome. Da provare a fondo sul telefono. |
 | Versione `1.0.<run>` | Lancio | `versionCode` resta il numero della run (cresce sempre, come vuole Play). |
 | Traduzioni | Pubblico mondiale | Vedi [Lingue](#lingue). |
 | Destra-sinistra (arabo, urdu) | Lingue proposte | `android:supportsRtl="true"`, poi controllo di ogni schermata, overlay e tour compresi. Mockup prima. |
 | Tour rivisto | Richiesta di Manfredi | Deve spiegare tutto quello che l'app fa oggi: più aree, più catture, suono, inquadratura, pacchetti, Crea da galleria. Mockup prima. |
-| Sentry | Da decidere | Se si tiene, va dichiarato nella sicurezza dei dati (vedi sotto). Se si toglie, l'app al lancio non usa più internet. |
 
 ### Firma
 
@@ -79,7 +79,7 @@ Mockup sulla tela prima di produrli. Negli screenshot niente contenuti di altri 
 
 ### Informativa privacy
 
-Obbligatoria: l'app usa `RECORD_AUDIO`. File `PRIVACY.md` (inglese) e `PRIVACY.it.md` nella radice del repo; nella console si mette l'indirizzo della pagina su GitHub. Deve dire: cosa fa l'app con schermo, audio e microfono (tutto resta sul telefono), cosa esce dal telefono (solo la segnalazione di errore inviata a mano, se Sentry resta), contatto.
+Obbligatoria: l'app usa `RECORD_AUDIO`. File `PRIVACY.md` (inglese) e `PRIVACY.it.md` nella radice del repo; nella console si mette l'indirizzo della pagina su GitHub. Deve dire: cosa fa l'app con schermo, audio e microfono (tutto resta sul telefono), niente esce dal telefono, contatto.
 
 ## 4. Moduli della console
 
@@ -90,8 +90,7 @@ Obbligatoria: l'app usa `RECORD_AUDIO`. File `PRIVACY.md` (inglese) e `PRIVACY.i
 | Classificazione dei contenuti (IARC) | Categoria "Utilità/strumenti". Niente violenza, sesso, gioco d'azzardo, nessuna interazione tra utenti, nessun contenuto condiviso con altri dall'app. |
 | Pubblico di destinazione | 13 anni e più. L'app non è pensata per bambini (così non si applicano le norme Famiglie). |
 | App di notizie, governo, finanza, salute | No. |
-| Sicurezza dei dati, senza Sentry | Nessun dato raccolto, nessun dato condiviso. |
-| Sicurezza dei dati, con Sentry | Raccolto: "Log degli arresti anomali" e "Diagnostica"; facoltativo (l'utente tocca "Invia segnalazione"); non condiviso; trasmesso cifrato; scopo: analisi dell'app. L'utente non può chiederne la cancellazione dall'app: indicare l'email di contatto. |
+| Sicurezza dei dati | Nessun dato raccolto, nessun dato condiviso (la variante `play` non ha Sentry né internet). Gli arresti li raccoglie la console di Play (Android vitals). |
 | Servizi in primo piano | Tipo `mediaProjection`. Descrizione: l'utente avvia la registrazione di un'area dello schermo dalla cornice o dal riquadro della tendina; il servizio resta attivo solo mentre registra o cerca le aree, con notifica e pulsante per fermare. Serve un **video breve** (link YouTube non in elenco o Drive) che mostra avvio, registrazione e stop: lo gira Manfredi. |
 | Permessi sensibili | `SYSTEM_ALERT_WINDOW` e `RECORD_AUDIO` non hanno moduli propri, ma devono essere spiegati nell'informativa e nella descrizione. `<queries>` è limitato ai pacchetti di WhatsApp (niente `QUERY_ALL_PACKAGES`). |
 
@@ -108,7 +107,7 @@ Obbligatoria: l'app usa `RECORD_AUDIO`. File `PRIVACY.md` (inglese) e `PRIVACY.i
 Da fare nel commit che precede il primo rilascio in produzione:
 
 - Togliere la variante `github`, `UpdateRepository`, il pop-up nella home e le stringhe `update_*` (le norme Play vietano aggiornamenti fuori dallo store).
-- Se Sentry è stato tolto, togliere anche il permesso `INTERNET`.
+- Togliere Sentry: `CrashRepository.send()`, il pulsante "Invia segnalazione", il DSN in `app/build.gradle.kts` e il permesso `INTERNET`. Resta "Copia dettagli". Aggiornare la sezione Sentry di `RELEASE.md`.
 - Togliere dal primo avvio l'aiuto "Consenti impostazioni con limitazioni" e il collegamento alla pagina dell'app (da Play non serve). Aggiornare `docs/design/UX.md`.
 - Action: niente più Release con l'APK; produce solo l'`.aab` da caricare su Play (a mano, o in seguito con un caricamento automatico).
 - README: al posto del link all'APK, il link al Play Store. Le Release vecchie su GitHub si possono lasciare o cancellare.
@@ -117,7 +116,7 @@ Da fare nel commit che precede il primo rilascio in produzione:
 ## Stato
 
 - [ ] Account sviluppatore aperto
-- [ ] Decisione su Sentry
+- [x] Decisione su Sentry (solo fino al lancio, mai nella versione Play)
 - [ ] Lingue confermate
 - [ ] Codice pronto (tabella del punto 2)
 - [ ] Informativa privacy pubblicata

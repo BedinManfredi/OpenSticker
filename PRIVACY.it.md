@@ -22,9 +22,7 @@ Tutto quello che registri e crei resta sul tuo telefono. L'app non ha account, p
 
 ## Cosa esce dal telefono
 
-<!-- Togliere questa sezione se Sentry viene rimosso prima del lancio (vedi docs/dev/PLAY_STORE.md). -->
-
-Niente, a meno che tu scelga di inviare una segnalazione di errore. Se l'app si chiude per un errore, al riavvio propone "Invia segnalazione". Solo se lo tocchi, l'app manda a Sentry (il servizio che usiamo per gli errori, server nell'UE): il punto del codice dove è successo l'errore, la versione dell'app, la versione di Android e il modello del telefono. Niente contenuti dello schermo, niente registrazioni, niente dati personali. Le segnalazioni servono solo a correggere i difetti e Sentry le cancella entro 90 giorni.
+Niente. L'app non si collega a internet. Se l'app si chiude per un errore, Google Play può raccogliere una segnalazione, secondo le impostazioni del telefono e l'informativa di Google.
 
 ## Bambini
 

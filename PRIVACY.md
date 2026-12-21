@@ -22,9 +22,7 @@ Everything you record and create stays on your phone. The app has no account, no
 
 ## What leaves your phone
 
-<!-- Remove this section if Sentry is removed before launch (see docs/dev/PLAY_STORE.md). -->
-
-Nothing, unless you choose to send an error report. If the app crashes, next time it offers "Send report". Only if you tap it, the app sends to Sentry (our error tracking service, servers in the EU): where the error happened in the code, the app version, the Android version and the phone model. No screen content, no recordings, no personal data. Reports are used only to fix bugs and are deleted by Sentry after at most 90 days.
+Nothing. The app does not connect to the internet. If the app crashes, Google Play may collect a crash report, according to your phone's settings and Google's privacy policy.
 
 ## Children
 
