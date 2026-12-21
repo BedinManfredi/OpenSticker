@@ -81,6 +81,11 @@ data class PreviewUiState(
     val subject: SubjectSearch = SubjectSearch.NOT_STARTED,
     /** What went wrong when the subject could not be found, to tell it apart; null otherwise. */
     val subjectError: String? = null,
+    /**
+     * Temporary check while the subject does not show on the phone: share of the photo taken
+     * as subject, then share of the sticker that shows, in percent; null without a subject.
+     */
+    val subjectCheck: String? = null,
     /** Whether there is a change to take back, or one taken back to put again. */
     val canUndo: Boolean = false,
     val canRedo: Boolean = false,
@@ -342,6 +347,7 @@ class PreviewViewModel(application: Application, savedStateHandle: SavedStateHan
 
         /** Longest error shown when the subject cannot be found. */
         const val ERROR_LENGTH = 120
+        private const val HALF_OPAQUE = 128
     }
 
     /** Enlarges and moves the video or picture in the square of the sticker, following the fingers. */
@@ -469,8 +475,23 @@ class PreviewViewModel(application: Application, savedStateHandle: SavedStateHan
         val state = _uiState.value
         val media = state.framing.mediaRect(state.mediaAspect, StickerLook.PREVIEW_SIDE)
         val look = StickerLook.build(state.edits, media, StickerLook.PREVIEW_SIDE, typeface(state.edits), subjectMask)
+        val mask = subjectMask?.takeIf { state.edits.subject }
+        val check = if (mask != null && look != null) {
+            "${opaqueShare(mask)}% / ${opaqueShare(look.mask)}%"
+        } else {
+            null
+        }
         // The old look is left to the garbage collector: the screen may still be drawing it.
-        _uiState.update { it.copy(look = look) }
+        _uiState.update { it.copy(look = look, subjectCheck = check) }
+    }
+
+    /** Share of [bitmap], in percent, more than half opaque. */
+    private fun opaqueShare(bitmap: Bitmap): Int {
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        // For an alpha-only picture the colours read back carry the alpha.
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        val opaque = pixels.count { (it ushr 24) > HALF_OPAQUE }
+        return opaque * 100 / pixels.size.coerceAtLeast(1)
     }
 
     private fun edit(change: (StickerEdits) -> StickerEdits) {
