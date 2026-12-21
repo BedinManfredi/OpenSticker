@@ -68,6 +68,7 @@ import com.bedinmanfredi.opensticker.sticker.Framing
 import com.bedinmanfredi.opensticker.sticker.StickerMaker
 import com.bedinmanfredi.opensticker.sticker.StickerPack
 import com.bedinmanfredi.opensticker.sticker.StickerPackRepository
+import com.bedinmanfredi.opensticker.ui.components.LeftToRight
 import com.bedinmanfredi.opensticker.ui.components.AppCard
 import com.bedinmanfredi.opensticker.ui.components.AppDialog
 import com.bedinmanfredi.opensticker.ui.components.FileImage
@@ -764,92 +765,95 @@ private fun RangeStrip(
     val currentStart by rememberUpdatedState(startMs)
     val currentWindow by rememberUpdatedState(windowMs)
     val handleWidth = 16.dp
-    BoxWithConstraints(
-        Modifier.fillMaxWidth().height(64.dp).clip(AppShapes.button).background(colors.outline)
-    ) {
-        if (durationMs <= 0L) return@BoxWithConstraints
-        val widthPx = constraints.maxWidth.toFloat()
-        val density = LocalDensity.current
-        val windowWidth = with(density) { (widthPx * windowMs / durationMs).toDp() }
-        val windowOffset = with(density) { (widthPx * startMs / durationMs).toDp() }
-        val handleReachPx = with(density) { 28.dp.toPx() }
-
-        Row(Modifier.fillMaxSize()) {
-            frames.forEach { frame ->
-                Image(
-                    bitmap = frame.asImageBitmap(),
-                    contentDescription = null,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                    contentScale = ContentScale.Crop
-                )
-            }
-        }
-        // What is left out of the sticker is dimmed.
-        Box(Modifier.width(windowOffset).fillMaxHeight().background(colors.background.copy(alpha = 0.65f)))
-        Box(
-            Modifier
-                .offset(x = windowOffset + windowWidth)
-                .fillMaxSize()
-                .background(colors.background.copy(alpha = 0.65f))
-        )
-        Box(
-            Modifier
-                .offset(x = windowOffset)
-                .width(windowWidth)
-                .fillMaxHeight()
-                .border(3.dp, colors.primary, AppShapes.button)
+    // Time runs left to right in every language.
+    LeftToRight {
+        BoxWithConstraints(
+            Modifier.fillMaxWidth().height(64.dp).clip(AppShapes.button).background(colors.outline)
         ) {
-            if (enabled) {
-                RangeHandle(Modifier.align(Alignment.CenterStart).width(handleWidth))
-                RangeHandle(Modifier.align(Alignment.CenterEnd).width(handleWidth))
+            if (durationMs <= 0L) return@BoxWithConstraints
+            val widthPx = constraints.maxWidth.toFloat()
+            val density = LocalDensity.current
+            val windowWidth = with(density) { (widthPx * windowMs / durationMs).toDp() }
+            val windowOffset = with(density) { (widthPx * startMs / durationMs).toDp() }
+            val handleReachPx = with(density) { 28.dp.toPx() }
+
+            Row(Modifier.fillMaxSize()) {
+                frames.forEach { frame ->
+                    Image(
+                        bitmap = frame.asImageBitmap(),
+                        contentDescription = null,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        contentScale = ContentScale.Crop
+                    )
+                }
             }
-        }
-        // Playback cursor: the same blue as the handles, with a light edge so it shows on any frame.
-        val cursorMs = positionMs.coerceIn(startMs, startMs + windowMs)
-        val cursorOffset = with(density) { (widthPx * cursorMs / durationMs).toDp() }
-        Box(
-            Modifier
-                .offset(x = cursorOffset - 2.5.dp)
-                .width(5.dp)
-                .fillMaxHeight()
-                .background(colors.primary)
-                .border(1.dp, colors.onPrimary)
-        )
-        if (enabled) {
+            // What is left out of the sticker is dimmed.
+            Box(Modifier.width(windowOffset).fillMaxHeight().background(colors.background.copy(alpha = 0.65f)))
             Box(
-                Modifier.fillMaxSize().pointerInput(durationMs, widthPx) {
-                    var grabbed = RangeGrab.MOVE
-                    detectHorizontalDragGestures(
-                        onDragStart = { position ->
-                            val left = widthPx * currentStart / durationMs
-                            val right = widthPx * (currentStart + currentWindow) / durationMs
-                            val toLeft = abs(position.x - left)
-                            val toRight = abs(position.x - right)
-                            grabbed = when {
-                                toLeft <= handleReachPx && toLeft <= toRight -> RangeGrab.START
-                                toRight <= handleReachPx -> RangeGrab.END
-                                else -> RangeGrab.MOVE
+                Modifier
+                    .offset(x = windowOffset + windowWidth)
+                    .fillMaxSize()
+                    .background(colors.background.copy(alpha = 0.65f))
+            )
+            Box(
+                Modifier
+                    .offset(x = windowOffset)
+                    .width(windowWidth)
+                    .fillMaxHeight()
+                    .border(3.dp, colors.primary, AppShapes.button)
+            ) {
+                if (enabled) {
+                    RangeHandle(Modifier.align(Alignment.CenterStart).width(handleWidth))
+                    RangeHandle(Modifier.align(Alignment.CenterEnd).width(handleWidth))
+                }
+            }
+            // Playback cursor: the same blue as the handles, with a light edge so it shows on any frame.
+            val cursorMs = positionMs.coerceIn(startMs, startMs + windowMs)
+            val cursorOffset = with(density) { (widthPx * cursorMs / durationMs).toDp() }
+            Box(
+                Modifier
+                    .offset(x = cursorOffset - 2.5.dp)
+                    .width(5.dp)
+                    .fillMaxHeight()
+                    .background(colors.primary)
+                    .border(1.dp, colors.onPrimary)
+            )
+            if (enabled) {
+                Box(
+                    Modifier.fillMaxSize().pointerInput(durationMs, widthPx) {
+                        var grabbed = RangeGrab.MOVE
+                        detectHorizontalDragGestures(
+                            onDragStart = { position ->
+                                val left = widthPx * currentStart / durationMs
+                                val right = widthPx * (currentStart + currentWindow) / durationMs
+                                val toLeft = abs(position.x - left)
+                                val toRight = abs(position.x - right)
+                                grabbed = when {
+                                    toLeft <= handleReachPx && toLeft <= toRight -> RangeGrab.START
+                                    toRight <= handleReachPx -> RangeGrab.END
+                                    else -> RangeGrab.MOVE
+                                }
                             }
-                        }
-                    ) { change, dragAmount ->
-                        change.consume()
-                        val deltaMs = (dragAmount / widthPx * durationMs).toLong()
-                        val start = currentStart
-                        val end = currentStart + currentWindow
-                        when (grabbed) {
-                            RangeGrab.START -> onRangeChange((start + deltaMs).coerceAtLeast(0L), end)
-                            RangeGrab.END -> onRangeChange(start, (end + deltaMs).coerceAtMost(durationMs))
-                            RangeGrab.MOVE -> {
-                                val moved = (start + deltaMs).coerceIn(
-                                    0L,
-                                    (durationMs - currentWindow).coerceAtLeast(0L)
-                                )
-                                onRangeChange(moved, moved + currentWindow)
+                        ) { change, dragAmount ->
+                            change.consume()
+                            val deltaMs = (dragAmount / widthPx * durationMs).toLong()
+                            val start = currentStart
+                            val end = currentStart + currentWindow
+                            when (grabbed) {
+                                RangeGrab.START -> onRangeChange((start + deltaMs).coerceAtLeast(0L), end)
+                                RangeGrab.END -> onRangeChange(start, (end + deltaMs).coerceAtMost(durationMs))
+                                RangeGrab.MOVE -> {
+                                    val moved = (start + deltaMs).coerceIn(
+                                        0L,
+                                        (durationMs - currentWindow).coerceAtLeast(0L)
+                                    )
+                                    onRangeChange(moved, moved + currentWindow)
+                                }
                             }
                         }
                     }
-                }
-            )
+                )
+            }
         }
     }
 }

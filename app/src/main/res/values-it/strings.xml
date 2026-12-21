@@ -177,6 +177,21 @@
     <string name="tour_pack_text">Qui finiscono gli sticker, divisi in pacchetti, come album di figurine. Quando un pacchetto ne ha almeno 3, lo aggiungi a WhatsApp con un tocco. Animati e fermi vanno in pacchetti diversi: lo chiede WhatsApp.</string>
     <string name="tour_recordings_title">Le tue registrazioni</string>
     <string name="tour_recordings_text">Qui restano i video e le foto che hai preso. Toccane uno per farne un altro sticker. Tieni premuto per sceglierne più di uno e cancellarli.</string>
+    <string name="tour_whatsapp_example_pack">Gatti buffi</string>
+    <string name="tour_whatsapp_title">Aggiungi a WhatsApp</string>
+    <string name="tour_whatsapp_text">Quando il pacchetto ha almeno 3 sticker, tocca qui sotto. WhatsApp ti chiede se lo vuoi: tocca «Aggiungi». Poi lo trovi nella chat, dove ci sono le faccine. Se aggiungi altri sticker, ritocca qui e il pacchetto si aggiorna.</string>
+    <string name="tour_whatsapp_sound">Gli sticker con l\'altoparlante hanno il suono: per sentirlo serve WhatsApp aggiornato.</string>
+    <string name="tour_help_title">Se qualcosa non va</string>
+    <string name="tour_help_intro">Le domande che fanno tutti, con la risposta.</string>
+    <string name="tour_help_black_title">È uscito tutto nero</string>
+    <string name="tour_help_black_text">Alcune app non si lasciano registrare, per esempio certi video a schermo intero. Non è un guasto: prova da un\'altra pagina o da un\'altra app.</string>
+    <string name="tour_help_sound_title">Lo sticker non ha suono</string>
+    <string name="tour_help_sound_text">Aggiorna WhatsApp dal Play Store. Poi togli il pacchetto da WhatsApp e aggiungilo di nuovo da qui.</string>
+    <string name="tour_help_tile_title">Nella tendina vedo solo l\'icona</string>
+    <string name="tour_help_tile_text">Tocca la matita della tendina e allarga il riquadro di OpenSticker: compare anche la scritta.</string>
+    <string name="tour_help_files_title">Dove finiscono le mie cose?</string>
+    <string name="tour_help_files_text">Tutto resta sul tuo telefono, niente va su internet. I video che salvi sono in galleria, nella cartella OpenSticker.</string>
+    <string name="tour_help_again">Questo tour lo rivedi quando vuoi da %1$s, «%2$s».</string>
 
     <string name="update_title">C\'è una versione nuova</string>
     <string name="update_text">È uscita OpenSticker %1$s. Scaricala e installala sopra questa: sticker e registrazioni restano.</string>

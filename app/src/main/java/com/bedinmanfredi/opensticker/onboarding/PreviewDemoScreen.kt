@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bedinmanfredi.opensticker.R
+import com.bedinmanfredi.opensticker.ui.components.LeftToRight
 import com.bedinmanfredi.opensticker.ui.theme.AppShapes
 import com.bedinmanfredi.opensticker.ui.theme.AppTheme
 import com.bedinmanfredi.opensticker.ui.theme.AppType
@@ -125,27 +126,30 @@ private fun FakePreview() {
             Box(Modifier.fillMaxSize().border(3.dp, colors.primary, AppShapes.button))
         }
         // Strip of frames with the section of the sticker
-        Box(Modifier.fillMaxWidth().height(44.dp).clip(AppShapes.button)) {
-            Row(Modifier.fillMaxWidth().fillMaxHeight()) {
-                repeat(8) { index ->
-                    Box(
-                        Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .background(if (index % 2 == 0) FakeFrameDark else FakeFrameLight)
-                    )
+        // Time runs left to right in every language.
+        LeftToRight {
+            Box(Modifier.fillMaxWidth().height(44.dp).clip(AppShapes.button)) {
+                Row(Modifier.fillMaxWidth().fillMaxHeight()) {
+                    repeat(8) { index ->
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .background(if (index % 2 == 0) FakeFrameDark else FakeFrameLight)
+                        )
+                    }
                 }
-            }
-            Row(Modifier.fillMaxWidth().fillMaxHeight()) {
-                Box(Modifier.weight(2f).fillMaxHeight().background(colors.background.copy(alpha = 0.65f)))
-                Row(
-                    Modifier.weight(4f).fillMaxHeight().border(3.dp, colors.primary, AppShapes.button),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    FakeHandle()
-                    FakeHandle()
+                Row(Modifier.fillMaxWidth().fillMaxHeight()) {
+                    Box(Modifier.weight(2f).fillMaxHeight().background(colors.background.copy(alpha = 0.65f)))
+                    Row(
+                        Modifier.weight(4f).fillMaxHeight().border(3.dp, colors.primary, AppShapes.button),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        FakeHandle()
+                        FakeHandle()
+                    }
+                    Box(Modifier.weight(2f).fillMaxHeight().background(colors.background.copy(alpha = 0.65f)))
                 }
-                Box(Modifier.weight(2f).fillMaxHeight().background(colors.background.copy(alpha = 0.65f)))
             }
         }
         // Sound track
@@ -161,19 +165,22 @@ private fun FakePreview() {
                     tint = colors.onPrimary
                 )
             }
-            Row(
-                Modifier.weight(1f).height(28.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(3.dp)
-            ) {
-                FakeWaveform.forEachIndexed { index, level ->
-                    val inside = index in 6..17
-                    Box(
-                        Modifier
-                            .weight(1f)
-                            .height((28 * level).dp)
-                            .background(if (inside) colors.primary else colors.outline, AppShapes.round)
-                    )
+            val track = Modifier.weight(1f).height(28.dp)
+            LeftToRight {
+                Row(
+                    track,
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    FakeWaveform.forEachIndexed { index, level ->
+                        val inside = index in 6..17
+                        Box(
+                            Modifier
+                                .weight(1f)
+                                .height((28 * level).dp)
+                                .background(if (inside) colors.primary else colors.outline, AppShapes.round)
+                        )
+                    }
                 }
             }
         }

@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import com.bedinmanfredi.opensticker.R
 import com.bedinmanfredi.opensticker.sticker.StickerMaker
 import com.bedinmanfredi.opensticker.ui.UiText
+import com.bedinmanfredi.opensticker.ui.components.LeftToRight
 import com.bedinmanfredi.opensticker.ui.components.ListRow
 import com.bedinmanfredi.opensticker.ui.components.SectionHeader
 import com.bedinmanfredi.opensticker.ui.components.TextAction
@@ -351,115 +352,119 @@ private fun ZoomTrack(
 
     Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         SoundButton(soundOn, enabled, onToggle)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Canvas(
-                Modifier
-                    .fillMaxWidth()
-                    .height(Sizes.minTouchTarget)
-                    .pointerInput(resizable, enabled) {
-                        if (!enabled) return@pointerInput
-                        var grab = SoundGrab.SCROLL
-                        val reach = 28.dp.toPx()
-                        detectHorizontalDragGestures(
-                            onDragStart = { position ->
-                                val left = size.width * windowLeft
-                                val right = left + size.width * currentLength / currentSpan
-                                val toLeft = abs(position.x - left)
-                                val toRight = abs(position.x - right)
-                                grab = when {
-                                    !resizable -> SoundGrab.SCROLL
-                                    toRight <= reach && toRight <= toLeft -> SoundGrab.END
-                                    toLeft <= reach -> SoundGrab.START
-                                    else -> SoundGrab.SCROLL
+        val track = Modifier.weight(1f)
+        // Time runs left to right in every language.
+        LeftToRight {
+            Column(track, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Canvas(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(Sizes.minTouchTarget)
+                        .pointerInput(resizable, enabled) {
+                            if (!enabled) return@pointerInput
+                            var grab = SoundGrab.SCROLL
+                            val reach = 28.dp.toPx()
+                            detectHorizontalDragGestures(
+                                onDragStart = { position ->
+                                    val left = size.width * windowLeft
+                                    val right = left + size.width * currentLength / currentSpan
+                                    val toLeft = abs(position.x - left)
+                                    val toRight = abs(position.x - right)
+                                    grab = when {
+                                        !resizable -> SoundGrab.SCROLL
+                                        toRight <= reach && toRight <= toLeft -> SoundGrab.END
+                                        toLeft <= reach -> SoundGrab.START
+                                        else -> SoundGrab.SCROLL
+                                    }
+                                }
+                            ) { change, dragAmount ->
+                                change.consume()
+                                val deltaMs = (dragAmount / size.width * currentSpan).toLong()
+                                when (grab) {
+                                    // The sound follows the finger, so its start goes the other way.
+                                    SoundGrab.SCROLL -> onWindowChange(currentStart - deltaMs, currentLength)
+                                    SoundGrab.END -> onWindowChange(currentStart, currentLength + deltaMs)
+                                    SoundGrab.START -> onWindowChange(currentStart + deltaMs, currentLength - deltaMs)
                                 }
                             }
-                        ) { change, dragAmount ->
-                            change.consume()
-                            val deltaMs = (dragAmount / size.width * currentSpan).toLong()
-                            when (grab) {
-                                // The sound follows the finger, so its start goes the other way.
-                                SoundGrab.SCROLL -> onWindowChange(currentStart - deltaMs, currentLength)
-                                SoundGrab.END -> onWindowChange(currentStart, currentLength + deltaMs)
-                                SoundGrab.START -> onWindowChange(currentStart + deltaMs, currentLength - deltaMs)
-                            }
                         }
-                    }
-            ) {
-                val slot = size.width / ZOOM_BARS
-                val barWidth = slot * 0.6f
-                val smallest = 3.dp.toPx()
-                val barMs = spanMs.toFloat() / ZOOM_BARS
-                for (index in 0 until ZOOM_BARS) {
-                    val fromMs = viewStartMs + (index * barMs).toLong()
-                    val toMs = fromMs + barMs.toLong()
-                    // Nothing is drawn before the beginning or after the end of the sound.
-                    if (toMs <= 0L || fromMs >= sound.durationMs) continue
-                    val first = (max(0L, fromMs) / sound.peakStepMs).toInt().coerceAtMost(sound.peaks.lastIndex)
-                    val last = (toMs / sound.peakStepMs).toInt().coerceIn(first, sound.peaks.lastIndex)
-                    var level = 0f
-                    for (i in first..last) level = max(level, sound.peaks[i])
-                    val middle = (index + 0.5f) / ZOOM_BARS
-                    val inside = middle >= windowLeft && middle <= windowLeft + windowWidth
-                    val barHeight = (size.height * 0.85f * level).coerceAtLeast(smallest)
-                    drawRoundRect(
-                        color = if (soundOn && inside) colors.primary else colors.outline,
-                        topLeft = Offset(index * slot + (slot - barWidth) / 2, (size.height - barHeight) / 2),
-                        size = Size(barWidth, barHeight),
-                        cornerRadius = CornerRadius(barWidth / 2)
-                    )
-                }
-                // The window: what ends up in the sticker.
-                val left = size.width * windowLeft
-                val width = size.width * windowWidth
-                val corner = CornerRadius(8.dp.toPx())
-                val edge = 3.dp.toPx()
-                drawRoundRect(
-                    color = colors.primary.copy(alpha = 0.08f),
-                    topLeft = Offset(left, 0f),
-                    size = Size(width, size.height),
-                    cornerRadius = corner
-                )
-                drawRoundRect(
-                    color = colors.primary,
-                    topLeft = Offset(left + edge / 2, edge / 2),
-                    size = Size(width - edge, size.height - edge),
-                    cornerRadius = corner,
-                    style = Stroke(edge)
-                )
-                if (resizable) {
-                    val handle = 14.dp.toPx()
-                    val grip = Size(3.dp.toPx(), 18.dp.toPx())
-                    for (x in listOf(left, left + width - handle)) {
-                        drawRoundRect(colors.primary, Offset(x, 0f), Size(handle, size.height), corner)
+                ) {
+                    val slot = size.width / ZOOM_BARS
+                    val barWidth = slot * 0.6f
+                    val smallest = 3.dp.toPx()
+                    val barMs = spanMs.toFloat() / ZOOM_BARS
+                    for (index in 0 until ZOOM_BARS) {
+                        val fromMs = viewStartMs + (index * barMs).toLong()
+                        val toMs = fromMs + barMs.toLong()
+                        // Nothing is drawn before the beginning or after the end of the sound.
+                        if (toMs <= 0L || fromMs >= sound.durationMs) continue
+                        val first = (max(0L, fromMs) / sound.peakStepMs).toInt().coerceAtMost(sound.peaks.lastIndex)
+                        val last = (toMs / sound.peakStepMs).toInt().coerceIn(first, sound.peaks.lastIndex)
+                        var level = 0f
+                        for (i in first..last) level = max(level, sound.peaks[i])
+                        val middle = (index + 0.5f) / ZOOM_BARS
+                        val inside = middle >= windowLeft && middle <= windowLeft + windowWidth
+                        val barHeight = (size.height * 0.85f * level).coerceAtLeast(smallest)
                         drawRoundRect(
-                            color = colors.onPrimary,
-                            topLeft = Offset(x + (handle - grip.width) / 2, (size.height - grip.height) / 2),
-                            size = grip,
-                            cornerRadius = CornerRadius(grip.width / 2)
+                            color = if (soundOn && inside) colors.primary else colors.outline,
+                            topLeft = Offset(index * slot + (slot - barWidth) / 2, (size.height - barHeight) / 2),
+                            size = Size(barWidth, barHeight),
+                            cornerRadius = CornerRadius(barWidth / 2)
                         )
                     }
+                    // The window: what ends up in the sticker.
+                    val left = size.width * windowLeft
+                    val width = size.width * windowWidth
+                    val corner = CornerRadius(8.dp.toPx())
+                    val edge = 3.dp.toPx()
+                    drawRoundRect(
+                        color = colors.primary.copy(alpha = 0.08f),
+                        topLeft = Offset(left, 0f),
+                        size = Size(width, size.height),
+                        cornerRadius = corner
+                    )
+                    drawRoundRect(
+                        color = colors.primary,
+                        topLeft = Offset(left + edge / 2, edge / 2),
+                        size = Size(width - edge, size.height - edge),
+                        cornerRadius = corner,
+                        style = Stroke(edge)
+                    )
+                    if (resizable) {
+                        val handle = 14.dp.toPx()
+                        val grip = Size(3.dp.toPx(), 18.dp.toPx())
+                        for (x in listOf(left, left + width - handle)) {
+                            drawRoundRect(colors.primary, Offset(x, 0f), Size(handle, size.height), corner)
+                            drawRoundRect(
+                                color = colors.onPrimary,
+                                topLeft = Offset(x + (handle - grip.width) / 2, (size.height - grip.height) / 2),
+                                size = grip,
+                                cornerRadius = CornerRadius(grip.width / 2)
+                            )
+                        }
+                    }
                 }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                val times = AppType.bodySmall.copy(fontWeight = FontWeight.Bold)
-                Text(clock(max(0L, viewStartMs)), style = times, color = colors.onSurfaceVariant)
-                Text(stringResource(R.string.preview_sound_scroll), style = times, color = colors.accent)
-                Text(
-                    clock((viewStartMs + spanMs).coerceIn(0L, sound.durationMs)),
-                    style = times,
-                    color = colors.onSurfaceVariant
-                )
-            }
-            // Where the piece sits in the whole sound.
-            Box(Modifier.fillMaxWidth().height(6.dp).background(colors.outline, AppShapes.round)) {
-                val total = sound.durationMs.coerceAtLeast(1L).toFloat()
-                Row(Modifier.fillMaxWidth().fillMaxHeight()) {
-                    val before = startMs / total
-                    val piece = (lengthMs / total).coerceAtLeast(0.02f)
-                    val after = (1f - before - piece).coerceAtLeast(0f)
-                    if (before > 0f) Box(Modifier.weight(before))
-                    Box(Modifier.weight(piece).fillMaxHeight().background(colors.primary, AppShapes.round))
-                    if (after > 0f) Box(Modifier.weight(after))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    val times = AppType.bodySmall.copy(fontWeight = FontWeight.Bold)
+                    Text(clock(max(0L, viewStartMs)), style = times, color = colors.onSurfaceVariant)
+                    Text(stringResource(R.string.preview_sound_scroll), style = times, color = colors.accent)
+                    Text(
+                        clock((viewStartMs + spanMs).coerceIn(0L, sound.durationMs)),
+                        style = times,
+                        color = colors.onSurfaceVariant
+                    )
+                }
+                // Where the piece sits in the whole sound.
+                Box(Modifier.fillMaxWidth().height(6.dp).background(colors.outline, AppShapes.round)) {
+                    val total = sound.durationMs.coerceAtLeast(1L).toFloat()
+                    Row(Modifier.fillMaxWidth().fillMaxHeight()) {
+                        val before = startMs / total
+                        val piece = (lengthMs / total).coerceAtLeast(0.02f)
+                        val after = (1f - before - piece).coerceAtLeast(0f)
+                        if (before > 0f) Box(Modifier.weight(before))
+                        Box(Modifier.weight(piece).fillMaxHeight().background(colors.primary, AppShapes.round))
+                        if (after > 0f) Box(Modifier.weight(after))
+                    }
                 }
             }
         }
@@ -491,122 +496,126 @@ private fun PlaceTrack(
 
     Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         SoundButton(soundOn, enabled, onToggle)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Canvas(
-                Modifier
-                    .fillMaxWidth()
-                    .height(Sizes.minTouchTarget)
-                    .clip(AppShapes.button)
-                    .background(colors.outline.copy(alpha = 0.5f))
-                    .pointerInput(enabled) {
-                        if (!enabled) return@pointerInput
-                        var grab = SoundGrab.SCROLL
-                        val reach = 28.dp.toPx()
-                        detectHorizontalDragGestures(
-                            onDragStart = { position ->
-                                val left = size.width.toFloat() * currentOffset / currentSection
-                                val right = size.width.toFloat() * (currentOffset + currentLength) / currentSection
-                                val toLeft = abs(position.x - left)
-                                val toRight = abs(position.x - right)
-                                // In the middle of the block the finger moves it; near a side it cuts.
-                                val inside = position.x > left + reach / 2 && position.x < right - reach / 2
-                                grab = when {
-                                    inside -> SoundGrab.SCROLL
-                                    toRight <= reach && toRight <= toLeft -> SoundGrab.END
-                                    toLeft <= reach -> SoundGrab.START
-                                    else -> SoundGrab.SCROLL
+        val track = Modifier.weight(1f)
+        // Time runs left to right in every language.
+        LeftToRight {
+            Column(track, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Canvas(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(Sizes.minTouchTarget)
+                        .clip(AppShapes.button)
+                        .background(colors.outline.copy(alpha = 0.5f))
+                        .pointerInput(enabled) {
+                            if (!enabled) return@pointerInput
+                            var grab = SoundGrab.SCROLL
+                            val reach = 28.dp.toPx()
+                            detectHorizontalDragGestures(
+                                onDragStart = { position ->
+                                    val left = size.width.toFloat() * currentOffset / currentSection
+                                    val right = size.width.toFloat() * (currentOffset + currentLength) / currentSection
+                                    val toLeft = abs(position.x - left)
+                                    val toRight = abs(position.x - right)
+                                    // In the middle of the block the finger moves it; near a side it cuts.
+                                    val inside = position.x > left + reach / 2 && position.x < right - reach / 2
+                                    grab = when {
+                                        inside -> SoundGrab.SCROLL
+                                        toRight <= reach && toRight <= toLeft -> SoundGrab.END
+                                        toLeft <= reach -> SoundGrab.START
+                                        else -> SoundGrab.SCROLL
+                                    }
                                 }
-                            }
-                        ) { change, dragAmount ->
-                            change.consume()
-                            val deltaMs = (dragAmount / size.width * currentSection).toLong()
-                            when (grab) {
-                                SoundGrab.SCROLL -> onPlacementChange(
-                                    currentStart,
-                                    currentLength,
-                                    currentOffset + deltaMs
-                                )
-                                SoundGrab.END -> {
-                                    val room = currentSection - currentOffset
-                                    onPlacementChange(
+                            ) { change, dragAmount ->
+                                change.consume()
+                                val deltaMs = (dragAmount / size.width * currentSection).toLong()
+                                when (grab) {
+                                    SoundGrab.SCROLL -> onPlacementChange(
                                         currentStart,
-                                        (currentLength + deltaMs).coerceAtMost(room),
-                                        currentOffset
+                                        currentLength,
+                                        currentOffset + deltaMs
                                     )
-                                }
-                                // The right end stays where it is, in the sound and on the section.
-                                SoundGrab.START -> {
-                                    val shift = deltaMs.coerceIn(
-                                        -minOf(currentStart, currentOffset),
-                                        (currentLength - MIN_SOUND_USE_MS).coerceAtLeast(0L)
-                                    )
-                                    onPlacementChange(
-                                        currentStart + shift,
-                                        currentLength - shift,
-                                        currentOffset + shift
-                                    )
+                                    SoundGrab.END -> {
+                                        val room = currentSection - currentOffset
+                                        onPlacementChange(
+                                            currentStart,
+                                            (currentLength + deltaMs).coerceAtMost(room),
+                                            currentOffset
+                                        )
+                                    }
+                                    // The right end stays where it is, in the sound and on the section.
+                                    SoundGrab.START -> {
+                                        val shift = deltaMs.coerceIn(
+                                            -minOf(currentStart, currentOffset),
+                                            (currentLength - MIN_SOUND_USE_MS).coerceAtLeast(0L)
+                                        )
+                                        onPlacementChange(
+                                            currentStart + shift,
+                                            currentLength - shift,
+                                            currentOffset + shift
+                                        )
+                                    }
                                 }
                             }
                         }
-                    }
-            ) {
-                val left = size.width * offsetMs / section
-                val width = (size.width * lengthMs / section).coerceAtLeast(1f)
-                val corner = CornerRadius(8.dp.toPx())
-                val edge = 3.dp.toPx()
-                val handle = 14.dp.toPx()
-                val tint = if (soundOn) colors.primary else colors.onSurfaceVariant
-                drawRoundRect(tint.copy(alpha = 0.08f), Offset(left, 0f), Size(width, size.height), corner)
+                ) {
+                    val left = size.width * offsetMs / section
+                    val width = (size.width * lengthMs / section).coerceAtLeast(1f)
+                    val corner = CornerRadius(8.dp.toPx())
+                    val edge = 3.dp.toPx()
+                    val handle = 14.dp.toPx()
+                    val tint = if (soundOn) colors.primary else colors.onSurfaceVariant
+                    drawRoundRect(tint.copy(alpha = 0.08f), Offset(left, 0f), Size(width, size.height), corner)
 
-                // The loudness of the piece in use, between the two handles.
-                val room = width - 2 * handle
-                val bars = (room / 5.dp.toPx()).toInt()
-                if (bars > 0) {
-                    val slot = room / bars
-                    val barWidth = slot * 0.6f
-                    val barMs = lengthMs.toFloat() / bars
-                    for (index in 0 until bars) {
-                        val fromMs = startMs + (index * barMs).toLong()
-                        val first = (fromMs / sound.peakStepMs).toInt().coerceIn(0, sound.peaks.lastIndex)
-                        val last = ((fromMs + barMs.toLong()) / sound.peakStepMs).toInt()
-                            .coerceIn(first, sound.peaks.lastIndex)
-                        var level = 0f
-                        for (i in first..last) level = max(level, sound.peaks[i])
-                        val barHeight = (size.height * 0.7f * level).coerceAtLeast(3.dp.toPx())
+                    // The loudness of the piece in use, between the two handles.
+                    val room = width - 2 * handle
+                    val bars = (room / 5.dp.toPx()).toInt()
+                    if (bars > 0) {
+                        val slot = room / bars
+                        val barWidth = slot * 0.6f
+                        val barMs = lengthMs.toFloat() / bars
+                        for (index in 0 until bars) {
+                            val fromMs = startMs + (index * barMs).toLong()
+                            val first = (fromMs / sound.peakStepMs).toInt().coerceIn(0, sound.peaks.lastIndex)
+                            val last = ((fromMs + barMs.toLong()) / sound.peakStepMs).toInt()
+                                .coerceIn(first, sound.peaks.lastIndex)
+                            var level = 0f
+                            for (i in first..last) level = max(level, sound.peaks[i])
+                            val barHeight = (size.height * 0.7f * level).coerceAtLeast(3.dp.toPx())
+                            drawRoundRect(
+                                color = tint,
+                                topLeft = Offset(
+                                    left + handle + index * slot + (slot - barWidth) / 2,
+                                    (size.height - barHeight) / 2
+                                ),
+                                size = Size(barWidth, barHeight),
+                                cornerRadius = CornerRadius(barWidth / 2)
+                            )
+                        }
+                    }
+                    drawRoundRect(
+                        color = tint,
+                        topLeft = Offset(left + edge / 2, edge / 2),
+                        size = Size((width - edge).coerceAtLeast(1f), size.height - edge),
+                        cornerRadius = corner,
+                        style = Stroke(edge)
+                    )
+                    val grip = Size(3.dp.toPx(), 18.dp.toPx())
+                    for (x in listOf(left, left + width - handle)) {
+                        drawRoundRect(tint, Offset(x, 0f), Size(handle, size.height), corner)
                         drawRoundRect(
-                            color = tint,
-                            topLeft = Offset(
-                                left + handle + index * slot + (slot - barWidth) / 2,
-                                (size.height - barHeight) / 2
-                            ),
-                            size = Size(barWidth, barHeight),
-                            cornerRadius = CornerRadius(barWidth / 2)
+                            color = colors.onPrimary,
+                            topLeft = Offset(x + (handle - grip.width) / 2, (size.height - grip.height) / 2),
+                            size = grip,
+                            cornerRadius = CornerRadius(grip.width / 2)
                         )
                     }
                 }
-                drawRoundRect(
-                    color = tint,
-                    topLeft = Offset(left + edge / 2, edge / 2),
-                    size = Size((width - edge).coerceAtLeast(1f), size.height - edge),
-                    cornerRadius = corner,
-                    style = Stroke(edge)
-                )
-                val grip = Size(3.dp.toPx(), 18.dp.toPx())
-                for (x in listOf(left, left + width - handle)) {
-                    drawRoundRect(tint, Offset(x, 0f), Size(handle, size.height), corner)
-                    drawRoundRect(
-                        color = colors.onPrimary,
-                        topLeft = Offset(x + (handle - grip.width) / 2, (size.height - grip.height) / 2),
-                        size = grip,
-                        cornerRadius = CornerRadius(grip.width / 2)
-                    )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    val times = AppType.bodySmall.copy(fontWeight = FontWeight.Bold)
+                    Text(seconds(0L), style = times, color = colors.onSurfaceVariant)
+                    Text(stringResource(R.string.preview_sound_move), style = times, color = colors.accent)
+                    Text(seconds(sectionMs), style = times, color = colors.onSurfaceVariant)
                 }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                val times = AppType.bodySmall.copy(fontWeight = FontWeight.Bold)
-                Text(seconds(0L), style = times, color = colors.onSurfaceVariant)
-                Text(stringResource(R.string.preview_sound_move), style = times, color = colors.accent)
-                Text(seconds(sectionMs), style = times, color = colors.onSurfaceVariant)
             }
         }
     }

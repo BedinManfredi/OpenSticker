@@ -103,6 +103,7 @@ class OverlayController(
     private val border = dp(3)
     private val minSize = dp(48)
     private val handleSize = dp(36)
+    private val rtl = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
 
     /** Smallest side of an area worth suggesting, in pixels. */
     val minAreaSide: Int get() = minSize
@@ -169,7 +170,7 @@ class OverlayController(
         textSize = 15f
         typeface = ResourcesCompat.getFont(context, R.font.manrope_bold)
         gravity = Gravity.CENTER_VERTICAL
-        setPadding(0, 0, dp(14), 0)
+        setPaddingRelative(0, 0, dp(14), 0)
         visibility = View.GONE
     }
 
@@ -962,7 +963,7 @@ class OverlayController(
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), dp(12), dp(12), dp(12))
+            setPaddingRelative(dp(16), dp(12), dp(12), dp(12))
             background = controlBackground(selectingColor)
             addView(texts, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             addView(
@@ -1177,9 +1178,11 @@ class OverlayController(
             taken.none { Rect.intersects(it, bar) }
         } ?: places.first()
 
-        // The move handle sits on the frame's top-left corner, above it when there is room.
+        // The move handle sits on the frame's top corner where lines start (left, or right in
+        // right-to-left languages), above it when there is room.
         val gap = dp(4)
-        moveParams.x = (r.left - border).coerceIn(0, max(0, screenW - handleSize))
+        val handleX = if (rtl) r.right + border - handleSize else r.left - border
+        moveParams.x = handleX.coerceIn(0, max(0, screenW - handleSize))
         moveParams.y = when {
             r.top - border - gap - handleSize >= dp(40) -> r.top - border - gap - handleSize
             r.bottom + border + gap + handleSize <= screenH -> r.bottom + border + gap
@@ -1350,7 +1353,8 @@ class OverlayController(
             (if (touchable) 0 else WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE),
         PixelFormat.TRANSLUCENT
     ).apply {
-        gravity = Gravity.TOP or Gravity.START
+        // Absolute: every x here is counted from the left edge, also in right-to-left languages.
+        gravity = Gravity.TOP or Gravity.LEFT
         layoutInDisplayCutoutMode = if (Build.VERSION.SDK_INT >= 30) {
             WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         } else {

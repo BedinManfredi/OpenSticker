@@ -184,6 +184,21 @@
     <string name="tour_pack_text">Your stickers end up here, sorted into packs, like sticker albums. Once a pack has at least 3, you add it to WhatsApp with one tap. Animated and still ones go in different packs: WhatsApp asks for that.</string>
     <string name="tour_recordings_title">Your recordings</string>
     <string name="tour_recordings_text">The videos and pictures you took stay here. Tap one to make another sticker from it. Long press to pick several and delete them.</string>
+    <string name="tour_whatsapp_example_pack">Funny cats</string>
+    <string name="tour_whatsapp_title">Add to WhatsApp</string>
+    <string name="tour_whatsapp_text">Once the pack has at least 3 stickers, tap down here. WhatsApp asks if you want it: tap «Add». Then you find it in the chat, where the emojis are. If you add more stickers, tap here again and the pack updates.</string>
+    <string name="tour_whatsapp_sound">Stickers with the speaker have sound: to hear it you need an up-to-date WhatsApp.</string>
+    <string name="tour_help_title">If something goes wrong</string>
+    <string name="tour_help_intro">The questions everybody asks, with the answer.</string>
+    <string name="tour_help_black_title">It all came out black</string>
+    <string name="tour_help_black_text">Some apps do not let you record them, for example some full-screen videos. It is not a fault: try from another page or another app.</string>
+    <string name="tour_help_sound_title">The sticker has no sound</string>
+    <string name="tour_help_sound_text">Update WhatsApp from the Play Store. Then remove the pack from WhatsApp and add it again from here.</string>
+    <string name="tour_help_tile_title">In Quick Settings I only see the icon</string>
+    <string name="tour_help_tile_text">Tap the pencil in Quick Settings and widen the OpenSticker tile: the name shows up too.</string>
+    <string name="tour_help_files_title">Where do my things go?</string>
+    <string name="tour_help_files_text">Everything stays on your phone, nothing goes on the internet. The videos you save are in the gallery, in the OpenSticker folder.</string>
+    <string name="tour_help_again">You can see this tour again whenever you want from %1$s, «%2$s».</string>
 
     <string name="update_title">A new version is available</string>
     <string name="update_text">OpenSticker %1$s is out. Download it and install it over this one: your stickers and recordings stay.</string>

@@ -74,16 +74,26 @@ I passi rimandati restano segnalati nella home finché non vengono completati.
 ## Tour guidato
 
 - **Solo dentro l'app.** Niente tour disegnato sopra le altre app.
-- Sei passi (rivisti il 18/12/2026, mockup "Tour rifatto per chi non sa niente dell'app"; tutti saltabili):
+- Otto passi (rivisti il 18/12/2026, mockup "Tour rifatto per chi non sa niente dell'app"; passi 6 e 8 aggiunti il 21/12/2026, mockup "Tour 6" e "Tour 8"; tutti saltabili tranne l'ultimo, che chiude):
   1. **Parti da qui**: evidenzia "Registra un'area".
   2. **Oppure da un file**: evidenzia "Crea da galleria".
   3. **La cornice**: schermata dimostrativa con due aree (una sotto la cornice, una già presa) e la barra vera (sposta, trova da solo, +, foto, registra, chiudi), con la spiegazione di ciascuno.
   4. **Poi lo sistemi**: schermata dimostrativa dell'anteprima (aree in fila, quadrato dello sticker, striscia, suono, "Cambia suono", "Crea sticker"); spiega inquadratura, momento, un giro solo, suono, più sticker in fila, crea/salva.
   5. **I tuoi sticker**: il tour passa alla sezione ed evidenzia la voce della barra.
-  6. **Le tue registrazioni**: come sopra. Alla fine si torna su Registra.
+  6. **Aggiungi a WhatsApp**: pagina disegnata come quella di un pacchetto vero ("Gatti buffi", 4 sticker di esempio, uno con l'altoparlante), riquadro evidenziato sul pulsante "Aggiungi / aggiorna in WhatsApp". Spiega il «Aggiungi» di WhatsApp, dove si trova il pacchetto, come si aggiorna, e che il suono vuole WhatsApp aggiornato. È un disegno perché chi è nuovo non ha ancora pacchetti.
+  7. **Le tue registrazioni**: come il 5.
+  8. **Se qualcosa non va**: pagina con le quattro domande che fanno tutti (tutto nero, sticker senza suono, solo l'icona nella tendina, dove finiscono le cose) e dove si rivede il tour. Pulsante "Fine"; alla fine si torna su Registra.
 - **Come si scrivono i testi del tour (e ogni testo che spiega):** per chi apre l'app per la prima volta e sa solo che serve a fare sticker. Frasi corte, una cosa per frase, con esempi e paragoni ("come un paio di forbici", "come un mirino", "come album di figurine"). Mai le parole nate durante lo sviluppo (tratto, Auto, fissare, batch...): solo quelle che l'utente vede a schermo, e "area" spiegata la prima volta.
-- Breve: 6 schede al massimo. Sempre saltabile. **Riapribile dalle impostazioni.**
+- Breve: 8 schede al massimo. Sempre saltabile. **Riapribile dalle impostazioni.**
 - Nel canvas dei mockup i passi 2–4 del tour sono disegnati sopra "un'altra app": quella versione è stata scartata, vale la schermata dimostrativa.
+
+## Lingue da destra a sinistra (arabo, urdu)
+
+Mockup "Arabo · Home" e "Arabo · Anteprima", confermati il 21/12/2026.
+- Si specchia tutto l'ordine: titoli, pulsanti, barra in basso, frecce indietro e avanti, barra della cornice (pulsanti in ordine inverso), maniglia per spostare la cornice in alto a destra.
+- **Non** si specchia quello che scorre nel tempo: striscia dei fotogrammi, tracce del suono, cursore, e i tempi sotto di loro. Il tempo va da sinistra a destra in ogni lingua, come nei lettori video (`LeftToRight` in `ui/components`).
+- Restano a destra, come in ogni lingua: il ✕ delle aree prese e la maniglia per ingrandire la cornice.
+- "OpenSticker" e "WhatsApp" restano in lettere latine.
 
 ## Testi
 

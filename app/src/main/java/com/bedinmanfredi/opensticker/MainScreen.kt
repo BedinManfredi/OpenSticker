@@ -35,7 +35,9 @@ import com.bedinmanfredi.opensticker.home.HomeViewModel
 import com.bedinmanfredi.opensticker.home.TourStep
 import com.bedinmanfredi.opensticker.onboarding.FrameDemoScreen
 import com.bedinmanfredi.opensticker.onboarding.OnboardingActivity
+import com.bedinmanfredi.opensticker.onboarding.PackDemoScreen
 import com.bedinmanfredi.opensticker.onboarding.PreviewDemoScreen
+import com.bedinmanfredi.opensticker.onboarding.TroubleshootScreen
 import com.bedinmanfredi.opensticker.packs.PacksScreen
 import com.bedinmanfredi.opensticker.recordings.RecordingsScreen
 import com.bedinmanfredi.opensticker.ui.components.AppDialog
@@ -69,8 +71,8 @@ fun MainScreen(viewModel: HomeViewModel = viewModel()) {
     var tourRunning by remember { mutableStateOf(false) }
     LaunchedEffect(state.tourStep) {
         when (state.tourStep) {
-            TourStep.STICKERS -> tab = MainTab.STICKERS
-            TourStep.RECORDINGS -> tab = MainTab.RECORDINGS
+            TourStep.STICKERS, TourStep.ADD_TO_WHATSAPP -> tab = MainTab.STICKERS
+            TourStep.RECORDINGS, TourStep.TROUBLESHOOTING -> tab = MainTab.RECORDINGS
             null -> if (tourRunning) tab = MainTab.RECORD
             else -> tab = MainTab.RECORD
         }
@@ -238,13 +240,24 @@ fun MainScreen(viewModel: HomeViewModel = viewModel()) {
                     skipLabel = stringResource(R.string.tour_skip),
                     onSkip = viewModel::endTour
                 )
+                TourStep.ADD_TO_WHATSAPP -> PackDemoScreen(
+                    counter = counter,
+                    onNext = viewModel::nextTourStep,
+                    onSkip = viewModel::endTour
+                )
                 TourStep.RECORDINGS -> SpotlightOverlay(
                     target = tourTargets[TourStep.RECORDINGS],
                     title = stringResource(R.string.tour_recordings_title),
                     text = stringResource(R.string.tour_recordings_text),
                     counter = counter,
-                    nextLabel = stringResource(R.string.tour_done),
-                    onNext = viewModel::nextTourStep
+                    nextLabel = stringResource(R.string.tour_next),
+                    onNext = viewModel::nextTourStep,
+                    skipLabel = stringResource(R.string.tour_skip),
+                    onSkip = viewModel::endTour
+                )
+                TourStep.TROUBLESHOOTING -> TroubleshootScreen(
+                    counter = counter,
+                    onDone = viewModel::nextTourStep
                 )
             }
         }

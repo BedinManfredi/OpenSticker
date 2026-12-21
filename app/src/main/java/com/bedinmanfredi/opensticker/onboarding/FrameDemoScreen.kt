@@ -20,14 +20,17 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.bedinmanfredi.opensticker.R
 import com.bedinmanfredi.opensticker.ui.components.ListRow
@@ -165,6 +168,9 @@ internal fun ChipIcon(@DrawableRes icon: Int) {
 @Composable
 private fun FakeCapture() {
     val colors = AppTheme.colors
+    // In right-to-left languages the drawing is mirrored like the real overlay (pictures, bar,
+    // move handle on the top-right), but the ✕ and the resize handle stay on the right, as there.
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
         Modifier
             .fillMaxWidth()
@@ -176,7 +182,7 @@ private fun FakeCapture() {
         // Darkened page
         Box(Modifier.fillMaxSize().background(OverlayBar.copy(alpha = 0.45f)))
         Box(Modifier.size(width = 296.dp, height = 240.dp)) {
-            // Move handle, on the frame's top-left corner
+            // Move handle, on the frame's top corner where lines start
             Box(
                 Modifier
                     .offset(y = 4.dp)
@@ -205,7 +211,7 @@ private fun FakeCapture() {
             ) {
                 Box(
                     Modifier
-                        .align(Alignment.TopEnd)
+                        .align(AbsoluteAlignment.TopRight)
                         .padding(6.dp)
                         .size(26.dp)
                         .background(LightColors.primary, AppShapes.round),
@@ -222,7 +228,7 @@ private fun FakeCapture() {
             // Resize handle on the bottom-right corner of the frame
             Box(
                 Modifier
-                    .offset(x = 104.dp, y = 144.dp)
+                    .offset(x = if (rtl) (-16).dp else 104.dp, y = 144.dp)
                     .size(32.dp)
                     .background(Color.White, AppShapes.round)
                     .border(1.dp, LightColors.outline, AppShapes.round),

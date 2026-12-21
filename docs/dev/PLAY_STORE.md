@@ -30,8 +30,8 @@ Requisiti di Google controllati il 21/12/2026. Cambiano spesso: ricontrollarli p
 | R8 e riduzione delle risorse | APK oggi ~20 MB | Servono regole `proguard` per il `ContentProvider` e le classi chiamate per nome. Da provare a fondo sul telefono. |
 | Versione `1.0.<run>` | Lancio | `versionCode` resta il numero della run (cresce sempre, come vuole Play). |
 | Traduzioni | Pubblico mondiale | Vedi [Lingue](#lingue). |
-| Destra-sinistra (arabo, urdu) | Lingue proposte | `android:supportsRtl="true"`, poi controllo di ogni schermata, overlay e tour compresi. Mockup prima. |
-| Tour rivisto | Richiesta di Manfredi | Deve spiegare tutto quello che l'app fa oggi: più aree, più catture, suono, inquadratura, pacchetti, Crea da galleria. Mockup prima. |
+| Destra-sinistra (arabo, urdu) | Lingue proposte | Fatto il 21/12/2026 (mockup confermati): `android:supportsRtl="true"`, regole in `docs/design/UX.md`. Da provare sul telefono in arabo. |
+| Tour rivisto | Richiesta di Manfredi | Fatto il 21/12/2026 (mockup confermati): otto passi, nuovi "Aggiungi a WhatsApp" e "Se qualcosa non va". Da provare sul telefono. |
 
 ### Firma
 
@@ -119,7 +119,7 @@ Da fare nel commit che precede il primo rilascio in produzione:
 - [ ] Account sviluppatore aperto
 - [x] Decisione su Sentry (solo fino al lancio, mai nella versione Play)
 - [x] Lingue confermate
-- [ ] Codice pronto (tabella del punto 2). Fatti il 21/12/2026, da provare sul telefono: API 36, varianti `github`/`play`, `.aab`, R8, 10 lingue. Restano: destra-sinistra, tour, versione 1.0.
+- [ ] Codice pronto (tabella del punto 2). Fatti il 21/12/2026, da provare sul telefono: API 36, varianti `github`/`play`, `.aab`, R8, 10 lingue. Destra-sinistra e tour fatti dopo, stessa data. Resta: versione 1.0.
 - [ ] Informativa privacy pubblicata
 - [ ] Testi e grafica della scheda
 - [ ] Moduli della console compilati
