@@ -8,7 +8,7 @@ Questi termini valgono per l'app OpenSticker per Android. La fa Manfredi Bedin, 
 
 ## 1. L'app
 
-OpenSticker registra un'area dello schermo e la trasforma in un video o in uno sticker animato. È gratis. Puoi usarla su tutti i tuoi dispositivi. Non puoi rivenderla né presentarla come tua. Il codice sorgente è pubblicato su GitHub con la sua licenza, che vale per il codice: <https://github.com/BedinManfredi/OpenSticker>.
+OpenSticker registra un'area dello schermo e la trasforma in un video o in uno sticker animato. È gratis. Puoi usarla su tutti i tuoi dispositivi. Non puoi rivenderla né presentarla come tua. Il codice sorgente è pubblico su GitHub perché chiunque possa leggerlo, ma tutti i diritti sono riservati: non puoi copiarlo né riusarlo in altre app senza permesso (vedi [LICENSE](LICENSE)).
 
 ## 2. Quello che registri è responsabilità tua
 
