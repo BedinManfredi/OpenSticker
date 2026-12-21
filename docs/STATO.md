@@ -1,6 +1,10 @@
 # Stato del progetto
 
-_Ultimo aggiornamento: 19/12/2026_
+_Ultimo aggiornamento: 21/12/2026_
+
+## Play Store (21/12/2026)
+
+Deciso di pubblicare su Google Play, in tutto il mondo e in più lingue; dopo il lancio solo da lì. Procedura, decisioni e stato in `docs/dev/PLAY_STORE.md`. Bozze pronte: testi della scheda in `docs/store/SCHEDA.md` (italiano e inglese), informativa privacy in `PRIVACY.md` e `PRIVACY.it.md`. Nessuna modifica al codice ancora. Da decidere: Sentry sì o no, elenco delle lingue. Manfredi deve aprire l'account sviluppatore.
 
 ## Fatto e verificato sul telefono
 
@@ -138,7 +142,7 @@ Già aperti:
 |---|---|
 | Media | Sticker con audio: WhatsApp li supporta, ma da capire se un'app esterna può fornirli; oggi non registriamo audio |
 | Media | Ridurre l'APK (~20 MB): minify/R8 e shrink delle risorse |
-| Media | Distribuzione semplice per tutti (pagina di download o Play Store) |
+| Alta | Pubblicazione sul Play Store (vedi `docs/dev/PLAY_STORE.md`) |
 | Media | Avvio da dentro l'app: passo intermedio per scegliere su quale app aprire la cornice (da disegnare) |
 | Bassa | Mostrare nelle card dei pacchetti se sono di sticker animati o fermi |
 | Bassa | Spostare uno sticker da un pacchetto all'altro |

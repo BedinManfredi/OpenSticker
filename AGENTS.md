@@ -19,6 +19,7 @@ Leggere questo file per intero prima di qualsiasi modifica, poi il documento di 
 | `docs/design/UX.md` | Flussi, primo avvio, tour, testi e lessico, errori |
 | `docs/dev/STICKER_WHATSAPP.md` | Sticker, WebP, pacchetti, ContentProvider, limiti WhatsApp |
 | `docs/dev/RELEASE.md` | Build, CI, firma, versioni, installazione |
+| `docs/dev/PLAY_STORE.md` | Pubblicazione su Google Play: decisioni, scheda, moduli, test chiuso, giorno del lancio |
 
 ## Stack
 

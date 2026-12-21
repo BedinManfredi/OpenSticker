@@ -37,7 +37,7 @@ Vincoli da non rompere: il tag della Release deve restare `build-<N>` con N = `v
 
 ## Distribuzione futura
 
-Per ora solo GitHub Releases, a scopo di test. Alternative valutate: pagina di download propria (immediata) o Play Store (25 $ una tantum; per account nuovi serve un test chiuso con almeno 12 tester per 14 giorni).
+Per ora solo GitHub Releases, a scopo di test. Deciso il 21/12/2026: si va sul Play Store, e dopo il lancio solo lì. Procedura completa in `PLAY_STORE.md`.
 
 ## Segnalazioni degli errori (Sentry)
 
