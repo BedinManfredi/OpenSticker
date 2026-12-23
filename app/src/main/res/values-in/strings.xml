@@ -265,6 +265,8 @@
         <item quantity="other">%1$d stiker</item>
     </plurals>
     <string name="pack_max">maks. %1$d</string>
+    <string name="pack_kind_video">Video</string>
+    <string name="pack_kind_photo">Foto</string>
     <string name="pack_rename">Ganti nama paket</string>
     <string name="pack_delete">Hapus paket</string>
     <string name="pack_delete_title">Hapus paket ini?</string>

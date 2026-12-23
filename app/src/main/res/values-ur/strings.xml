@@ -267,6 +267,8 @@
         <item quantity="other">%1$d اسٹیکر</item>
     </plurals>
     <string name="pack_max">زیادہ سے زیادہ %1$d</string>
+    <string name="pack_kind_video">ویڈیو</string>
+    <string name="pack_kind_photo">تصویر</string>
     <string name="pack_rename">پیک کا نام بدلیں</string>
     <string name="pack_delete">پیک حذف کریں</string>
     <string name="pack_delete_title">یہ پیک حذف کریں؟</string>

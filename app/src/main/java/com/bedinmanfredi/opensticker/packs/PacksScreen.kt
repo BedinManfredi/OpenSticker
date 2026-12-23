@@ -7,11 +7,14 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -42,6 +45,7 @@ import com.bedinmanfredi.opensticker.sticker.WhatsApp
 import com.bedinmanfredi.opensticker.ui.components.AppCard
 import com.bedinmanfredi.opensticker.ui.components.FileImage
 import com.bedinmanfredi.opensticker.ui.components.SecondaryButton
+import com.bedinmanfredi.opensticker.ui.components.SoundBadge
 import com.bedinmanfredi.opensticker.ui.components.TextAction
 import com.bedinmanfredi.opensticker.ui.components.TextFieldDialog
 import com.bedinmanfredi.opensticker.ui.theme.AppTheme
@@ -124,12 +128,10 @@ private fun PackCard(
     val colors = AppTheme.colors
     AppCard(onClick = onOpen) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            Text(item.pack.name, style = AppType.title, color = colors.onBackground, modifier = Modifier.weight(1f))
-            Text(
-                stringResource(R.string.format_count_of, item.count, StickerPackRepository.MAX_PER_PACK),
-                style = AppType.bodySmall.copy(fontWeight = FontWeight.Bold),
-                color = colors.onSurfaceVariant
-            )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                Text(item.pack.name, style = AppType.title, color = colors.onBackground)
+                PackDetail(animated = item.pack.animated, count = item.count)
+            }
             Icon(
                 painter = painterResource(R.drawable.ic_chevron),
                 contentDescription = null,
@@ -139,11 +141,13 @@ private fun PackCard(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
             repeat(PacksViewModel.THUMBNAILS) { index ->
-                FileImage(
-                    file = item.latestStickers.getOrNull(index),
-                    loader = loadThumbnail,
-                    modifier = Modifier.weight(1f).aspectRatio(1f)
-                )
+                val sticker = item.latestStickers.getOrNull(index)
+                Box(Modifier.weight(1f).aspectRatio(1f)) {
+                    FileImage(file = sticker, loader = loadThumbnail, modifier = Modifier.fillMaxSize())
+                    if (sticker in item.stickersWithSound) {
+                        SoundBadge(Modifier.align(Alignment.BottomStart).padding(Spacing.xs))
+                    }
+                }
             }
         }
         if (item.canAddToWhatsApp) {
@@ -156,6 +160,34 @@ private fun PackCard(
                 color = colors.onSurfaceVariant
             )
         }
+    }
+}
+
+/** What the pack holds, videos or pictures, and how many. An empty pack has no kind yet: [animated] is null. */
+@Composable
+private fun PackDetail(animated: Boolean?, count: Int) {
+    val colors = AppTheme.colors
+    val style = AppType.bodySmall.copy(fontWeight = FontWeight.Bold)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        if (animated != null) {
+            Icon(
+                painter = painterResource(if (animated) R.drawable.ic_film else R.drawable.ic_picture),
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = colors.accent
+            )
+            Text(
+                stringResource(if (animated) R.string.pack_kind_video else R.string.pack_kind_photo),
+                style = style,
+                color = colors.accent
+            )
+            Text("·", style = style, color = colors.onSurfaceVariant)
+        }
+        Text(
+            stringResource(R.string.format_count_of, count, StickerPackRepository.MAX_PER_PACK),
+            style = style,
+            color = colors.onSurfaceVariant
+        )
     }
 }
 

@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,17 +26,16 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.bedinmanfredi.opensticker.R
 import com.bedinmanfredi.opensticker.sticker.StickerPackRepository
 import com.bedinmanfredi.opensticker.ui.components.IconAction
 import com.bedinmanfredi.opensticker.ui.components.PrimaryButton
 import com.bedinmanfredi.opensticker.ui.components.ScreenHeader
 import com.bedinmanfredi.opensticker.ui.components.SectionHeader
+import com.bedinmanfredi.opensticker.ui.components.SoundBadge
 import com.bedinmanfredi.opensticker.ui.components.SpotlightOverlay
 import com.bedinmanfredi.opensticker.ui.theme.AppShapes
 import com.bedinmanfredi.opensticker.ui.theme.AppTheme
-import com.bedinmanfredi.opensticker.ui.theme.Sizes
 import com.bedinmanfredi.opensticker.ui.theme.Spacing
 
 // Stand-ins for the stickers of the example pack.
@@ -85,17 +82,7 @@ fun PackDemoScreen(counter: String, onNext: () -> Unit, onSkip: () -> Unit) {
                             ) {
                                 // The second one has sound, as the text says.
                                 if (index == 1) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.ic_sound_on),
-                                        contentDescription = null,
-                                        modifier = Modifier
-                                            .align(Alignment.BottomStart)
-                                            .padding(Spacing.s)
-                                            .size(Sizes.icon)
-                                            .background(colors.surface, CircleShape)
-                                            .padding(4.dp),
-                                        tint = colors.onBackground
-                                    )
+                                    SoundBadge(Modifier.align(Alignment.BottomStart).padding(Spacing.s))
                                 }
                             }
                         }

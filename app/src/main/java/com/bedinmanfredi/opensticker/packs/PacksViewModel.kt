@@ -19,6 +19,7 @@ data class PackItem(
     val pack: StickerPack,
     val count: Int,
     val latestStickers: List<File>,
+    val stickersWithSound: Set<File>,
     val canAddToWhatsApp: Boolean
 )
 
@@ -36,7 +37,14 @@ class PacksViewModel(application: Application) : AndroidViewModel(application) {
             val items = withContext(Dispatchers.IO) {
                 repository.packs().map { pack ->
                     val stickers = pack.stickers
-                    PackItem(pack, stickers.size, stickers.takeLast(THUMBNAILS).reversed(), pack.canAddToWhatsApp)
+                    val latest = stickers.takeLast(THUMBNAILS).reversed()
+                    PackItem(
+                        pack = pack,
+                        count = stickers.size,
+                        latestStickers = latest,
+                        stickersWithSound = latest.filter { pack.soundOf(it) != null }.toSet(),
+                        canAddToWhatsApp = pack.canAddToWhatsApp
+                    )
                 }
             }
             _uiState.value = PacksUiState(items)

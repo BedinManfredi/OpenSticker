@@ -269,6 +269,8 @@
         <item quantity="other">%1$d figurinhas</item>
     </plurals>
     <string name="pack_max">máx. %1$d</string>
+    <string name="pack_kind_video">Vídeo</string>
+    <string name="pack_kind_photo">Foto</string>
     <string name="pack_rename">Renomear pacote</string>
     <string name="pack_delete">Excluir pacote</string>
     <string name="pack_delete_title">Excluir este pacote?</string>

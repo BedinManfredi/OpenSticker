@@ -267,6 +267,8 @@
         <item quantity="other">%1$d çıkartma</item>
     </plurals>
     <string name="pack_max">en fazla %1$d</string>
+    <string name="pack_kind_video">Video</string>
+    <string name="pack_kind_photo">Fotoğraf</string>
     <string name="pack_rename">Paketi yeniden adlandır</string>
     <string name="pack_delete">Paketi sil</string>
     <string name="pack_delete_title">Bu paket silinsin mi?</string>

@@ -25,6 +25,14 @@ Card con: miniatura 44 dp (raggio 8) · titolo `body` 700 + dettaglio `bodySmall
 
 Quadrata, fondo `primaryContainer`, raggio 12, in griglia a 3 colonne con spazio 8.
 
+## Segno del suono
+
+Altoparlante in un cerchio da 24 dp `surface`, in basso all'inizio della miniatura (`SoundBadge`). Solo sugli sticker che hanno il suono, nell'elenco dei pacchetti e dentro il pacchetto.
+
+## Tipo del pacchetto
+
+Nell'elenco, sotto il nome: icona da 20 dp e parola in `accent` (pellicola e "Video", oppure quadretto con le montagne e "Foto"), poi il numero di sticker in `onSurfaceVariant`. Un pacchetto vuoto non ha ancora un tipo: solo il numero.
+
 ## Stato vuoto
 
 Testo `body` secondario che dice cosa manca e come rimediare, più eventuale pulsante. Mai una schermata bianca.

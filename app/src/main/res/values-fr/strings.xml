@@ -269,6 +269,8 @@
         <item quantity="other">%1$d stickers</item>
     </plurals>
     <string name="pack_max">max %1$d</string>
+    <string name="pack_kind_video">Vidéo</string>
+    <string name="pack_kind_photo">Photo</string>
     <string name="pack_rename">Renommer le pack</string>
     <string name="pack_delete">Supprimer le pack</string>
     <string name="pack_delete_title">Supprimer ce pack ?</string>

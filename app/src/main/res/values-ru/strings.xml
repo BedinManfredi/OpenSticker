@@ -271,6 +271,8 @@
         <item quantity="other">%1$d стикера</item>
     </plurals>
     <string name="pack_max">макс. %1$d</string>
+    <string name="pack_kind_video">Видео</string>
+    <string name="pack_kind_photo">Фото</string>
     <string name="pack_rename">Переименовать набор</string>
     <string name="pack_delete">Удалить набор</string>
     <string name="pack_delete_title">Удалить этот набор?</string>

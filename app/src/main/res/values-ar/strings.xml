@@ -275,6 +275,8 @@
         <item quantity="other">%1$d ملصق</item>
     </plurals>
     <string name="pack_max">الحد الأقصى %1$d</string>
+    <string name="pack_kind_video">فيديو</string>
+    <string name="pack_kind_photo">صورة</string>
     <string name="pack_rename">إعادة تسمية الحزمة</string>
     <string name="pack_delete">حذف الحزمة</string>
     <string name="pack_delete_title">حذف هذه الحزمة؟</string>
