@@ -4,7 +4,7 @@ _Ultimo aggiornamento: 23/12/2026_
 
 ## Elenco dei pacchetti: video o foto (23/12/2026)
 
-Mockup B2 di "Elenco dei pacchetti: video o foto" confermato il 23/12/2026. Release non pubblicata, **mai provato su un telefono**.
+Mockup B2 di "Elenco dei pacchetti: video o foto" confermato il 23/12/2026. Versione 0.1.113 (APK 4,8 MB), compilata dalla Action, **mai provato su un telefono**.
 - Sotto il nome di ogni pacchetto: pellicola e «Video», oppure quadretto e «Foto», poi il numero di sticker (prima era a destra). Un pacchetto vuoto mostra solo il numero: il tipo lo decide il primo sticker.
 - Altoparlante sulle miniature degli sticker con suono, come dentro il pacchetto. Nell'elenco si vedono gli ultimi 4 sticker: il suono di uno più vecchio si vede solo aprendo il pacchetto.
 - Testi nelle 12 lingue, tradotti da Claude.
