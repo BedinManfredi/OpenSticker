@@ -4,7 +4,7 @@ _Ultimo aggiornamento: 29/12/2026_
 
 ## Scegliere l'album dove salvare (29/12/2026)
 
-Mockup A di "Scegliere l'album dove salvare" confermato il 29/12/2026. **Mai provato su un telefono**, Release non ancora pubblicata.
+Mockup A di "Scegliere l'album dove salvare" confermato il 29/12/2026. Versione 0.1.115 (APK 4,8 MB), compilata dalla Action, **mai provata su un telefono**.
 - "Salva immagine" e "Salva video" chiedono "In quale album?": l'ultimo usato è già scelto, poi gli altri usati (al massimo 6) e OpenSticker; "Nuovo album" e "Scegli dal telefono" salvano subito.
 - L'app non può elencare da sola gli album del telefono (vedi `data/GalleryAlbum.kt` in ARCHITETTURA.md): uno già esistente si sceglie una volta dalla pagina di Android. Gli album creati dentro Google Foto possono non comparire, perché di solito non sono cartelle.
 - "Elimina anche dalla galleria" ora elimina tutte le copie, se la stessa registrazione è stata salvata in più album (prima solo l'ultima).
