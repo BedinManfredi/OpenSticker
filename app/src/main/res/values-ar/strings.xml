@@ -11,7 +11,7 @@
     <string name="preview_not_found">لم يُعثر على التسجيل.</string>
     <string name="preview_save_video">حفظ الفيديو</string>
     <string name="preview_create_sticker">إنشاء ملصق</string>
-    <string name="preview_video_saved">تم حفظ الفيديو في Movies/OpenSticker.</string>
+    <string name="preview_video_saved">تم حفظ الفيديو في الألبوم %1$s.</string>
     <string name="preview_video_save_failed">تعذّر حفظ الفيديو. حاول مرة أخرى.</string>
     <string name="preview_sticker_added">تمت إضافة الملصق إلى %1$s</string>
     <string name="preview_sticker_added_silent">تمت إضافة الملصق إلى %1$s بلا صوت: تعذّر تجهيز الصوت.</string>
@@ -239,7 +239,7 @@
     <string name="tour_help_tile_title">في الإعدادات السريعة أرى الرمز فقط</string>
     <string name="tour_help_tile_text">المس القلم في الإعدادات السريعة ووسّع مربع OpenSticker: سيظهر الاسم أيضًا.</string>
     <string name="tour_help_files_title">أين تذهب أشيائي؟</string>
-    <string name="tour_help_files_text">كل شيء يبقى على هاتفك، لا شيء يذهب إلى الإنترنت. الفيديوهات التي تحفظها موجودة في المعرض، في مجلد OpenSticker.</string>
+    <string name="tour_help_files_text">كل شيء يبقى على هاتفك، لا شيء يذهب إلى الإنترنت. الفيديوهات والصور التي تحفظها موجودة في المعرض، في الألبوم الذي اخترته.</string>
     <string name="tour_help_again">يمكنك مشاهدة هذه الجولة من جديد متى شئت من %1$s، «%2$s».</string>
     <string name="update_title">يتوفر إصدار جديد</string>
     <string name="update_text">صدر OpenSticker %1$s. نزّله وثبّته فوق هذا الإصدار: تبقى ملصقاتك وتسجيلاتك.</string>
@@ -297,7 +297,7 @@
     <string name="preview_mode_free">مقطع حر</string>
     <string name="preview_loop_hint">يتكرر الفيديو كل %1$s. يستخدم الملصق دورة واحدة فقط كي لا يظهر مكررًا. يمكنك تحريك المقطع أو سحب المقبضين الأزرقين.</string>
     <string name="preview_save_photo">حفظ الصورة</string>
-    <string name="preview_photo_saved">تم حفظ الصورة في Pictures/OpenSticker.</string>
+    <string name="preview_photo_saved">تم حفظ الصورة في الألبوم %1$s.</string>
     <string name="preview_photo_save_failed">لم تُحفظ الصورة. حاول مرة أخرى.</string>
     <string name="chooser_none">لا توجد حزمة تقبل هذا الملصق: يفصل WhatsApp الملصقات المتحركة عن الثابتة. أنشئ حزمة جديدة.</string>
     <string name="recording_photo">صورة</string>
@@ -421,4 +421,15 @@
     <string name="tile_subtitle_cancel">إلغاء</string>
     <string name="tile_subtitle_stop">إيقاف</string>
     <string name="sticker_accessibility_text">ملصق متحرك</string>
+    <string name="album_title">في أي ألبوم؟</string>
+    <string name="album_last_used">آخر ألبوم استخدمته</string>
+    <string name="album_default">ألبوم التطبيق</string>
+    <string name="album_new">ألبوم جديد</string>
+    <string name="album_new_text">أعطه اسمًا. ستجده في معرض الهاتف.</string>
+    <string name="album_name_hint">اسم الألبوم</string>
+    <string name="album_create">إنشاء وحفظ</string>
+    <string name="album_from_phone">اختيار من الهاتف</string>
+    <string name="album_from_phone_text">ألبوم موجود لديك في المعرض</string>
+    <string name="album_error_name">هذا الاسم لا يصلح. جرّب اسمًا آخر بحروف أو أرقام.</string>
+    <string name="album_error_gone">الألبوم %1$s لم يعد موجودًا. احفظ مرة أخرى واختر غيره.</string>
 </resources>

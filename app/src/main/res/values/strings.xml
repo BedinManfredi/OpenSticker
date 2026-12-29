@@ -19,7 +19,7 @@
     <string name="preview_not_found">Recording not found.</string>
     <string name="preview_save_video">Save video</string>
     <string name="preview_create_sticker">Create sticker</string>
-    <string name="preview_video_saved">Video saved in Movies/OpenSticker.</string>
+    <string name="preview_video_saved">Video saved in the album %1$s.</string>
     <string name="preview_video_save_failed">Couldn\'t save the video. Try again.</string>
     <string name="preview_sticker_added">Sticker added to %1$s</string>
     <string name="preview_sticker_added_silent">Sticker added to %1$s, without sound: the sound couldn\'t be prepared.</string>
@@ -255,7 +255,7 @@
     <string name="tour_help_tile_title">In Quick Settings I only see the icon</string>
     <string name="tour_help_tile_text">Tap the pencil in Quick Settings and widen the OpenSticker tile: the name shows up too.</string>
     <string name="tour_help_files_title">Where do my things go?</string>
-    <string name="tour_help_files_text">Everything stays on your phone, nothing goes on the internet. The videos you save are in the gallery, in the OpenSticker folder.</string>
+    <string name="tour_help_files_text">Everything stays on your phone, nothing goes on the internet. The videos and pictures you save are in the gallery, in the album you picked.</string>
     <string name="tour_help_again">You can see this tour again whenever you want from %1$s, «%2$s».</string>
 
     <string name="update_title">A new version is available</string>
@@ -314,7 +314,7 @@
     <string name="preview_loop_hint">The video repeats every %1$s. The sticker uses one round only, so it does not come out double. You can move the section or pull the blue handles.</string>
 
     <string name="preview_save_photo">Save picture</string>
-    <string name="preview_photo_saved">Picture saved in Pictures/OpenSticker.</string>
+    <string name="preview_photo_saved">Picture saved in the album %1$s.</string>
     <string name="preview_photo_save_failed">Picture not saved. Try again.</string>
     <string name="chooser_none">No pack can take this sticker: WhatsApp keeps animated and still stickers in separate packs. Create a new one.</string>
     <string name="recording_photo">Photo</string>
@@ -416,4 +416,15 @@
     <string name="tile_subtitle_stop">Stop</string>
 
     <string name="sticker_accessibility_text">Animated sticker</string>
+    <string name="album_title">Which album?</string>
+    <string name="album_last_used">The last one you used</string>
+    <string name="album_default">The app\'s album</string>
+    <string name="album_new">New album</string>
+    <string name="album_new_text">Give it a name. You\'ll find it in your phone\'s gallery.</string>
+    <string name="album_name_hint">Album name</string>
+    <string name="album_create">Create and save</string>
+    <string name="album_from_phone">Choose from phone</string>
+    <string name="album_from_phone_text">An album you already have in the gallery</string>
+    <string name="album_error_name">This name can\'t be used. Try another one with letters or numbers.</string>
+    <string name="album_error_gone">The album %1$s is no longer there. Save again and pick another one.</string>
 </resources>

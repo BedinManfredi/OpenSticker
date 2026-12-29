@@ -58,7 +58,7 @@ Tre voci con icona a linea e etichetta: `accent` quella attiva, `onSurfaceVarian
 
 ## Foglio dal basso
 
-Per una scelta legata all'azione appena toccata (in quale pacchetto): titolo, opzioni a riga con bordo (`accent` e pallino pieno quella scelta), azione a testo, pulsante primario.
+Per una scelta legata all'azione appena toccata (in quale pacchetto, in quale album): titolo, opzioni a riga con bordo (`accent` e pallino pieno quella scelta, `ChoiceRow`), azioni a testo, anche con icona e spiegazione, pulsante primario.
 
 ## Avanzamento
 

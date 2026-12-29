@@ -53,7 +53,7 @@ fun AppDialog(
     }
 }
 
-/** Pop-up that asks for one short line of text. The confirm action is disabled while it is blank. */
+/** Pop-up that asks for one short line of text, with an optional explanation. The confirm action is disabled while it is blank. */
 @Composable
 fun TextFieldDialog(
     title: String,
@@ -63,13 +63,15 @@ fun TextFieldDialog(
     confirmLabel: String,
     onConfirm: (String) -> Unit,
     dismissLabel: String,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    text: String? = null
 ) {
     val colors = AppTheme.colors
     var value by remember { mutableStateOf(initialValue) }
     Dialog(onDismissRequest = onDismiss) {
         AppCard(contentPadding = Spacing.l) {
             Text(title, style = AppType.title, color = colors.onBackground)
+            if (text != null) Text(text, style = AppType.bodySmall, color = colors.onSurfaceVariant)
             OutlinedTextField(
                 value = value,
                 onValueChange = { value = it.take(maxLength) },

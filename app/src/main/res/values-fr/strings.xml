@@ -11,7 +11,7 @@
     <string name="preview_not_found">Enregistrement introuvable.</string>
     <string name="preview_save_video">Enregistrer la vidéo</string>
     <string name="preview_create_sticker">Créer le sticker</string>
-    <string name="preview_video_saved">Vidéo enregistrée dans Movies/OpenSticker.</string>
+    <string name="preview_video_saved">Vidéo enregistrée dans l\'album %1$s.</string>
     <string name="preview_video_save_failed">Impossible d\'enregistrer la vidéo. Réessaie.</string>
     <string name="preview_sticker_added">Sticker ajouté à %1$s</string>
     <string name="preview_sticker_added_silent">Sticker ajouté à %1$s, sans son : le son n\'a pas pu être préparé.</string>
@@ -239,7 +239,7 @@
     <string name="tour_help_tile_title">Dans les Réglages rapides je ne vois que l\'icône</string>
     <string name="tour_help_tile_text">Touche le crayon des Réglages rapides et élargis le bloc d\'OpenSticker : le nom apparaît aussi.</string>
     <string name="tour_help_files_title">Où vont mes affaires ?</string>
-    <string name="tour_help_files_text">Tout reste sur ton téléphone, rien ne va sur internet. Les vidéos que tu enregistres sont dans la galerie, dans le dossier OpenSticker.</string>
+    <string name="tour_help_files_text">Tout reste sur ton téléphone, rien ne va sur internet. Les vidéos et les photos que tu enregistres sont dans la galerie, dans l\'album que tu as choisi.</string>
     <string name="tour_help_again">Tu peux revoir cette visite quand tu veux depuis %1$s, «%2$s».</string>
     <string name="update_title">Une nouvelle version est disponible</string>
     <string name="update_text">OpenSticker %1$s est sorti. Télécharge-le et installe-le par-dessus celui-ci : tes stickers et enregistrements restent.</string>
@@ -291,7 +291,7 @@
     <string name="preview_mode_free">Passage libre</string>
     <string name="preview_loop_hint">La vidéo se répète toutes les %1$s. Le sticker n\'utilise qu\'un tour, pour ne pas sortir en double. Tu peux déplacer le passage ou tirer les poignées bleues.</string>
     <string name="preview_save_photo">Enregistrer la photo</string>
-    <string name="preview_photo_saved">Photo enregistrée dans Pictures/OpenSticker.</string>
+    <string name="preview_photo_saved">Photo enregistrée dans l\'album %1$s.</string>
     <string name="preview_photo_save_failed">Photo non enregistrée. Réessaie.</string>
     <string name="chooser_none">Aucun pack ne peut accueillir ce sticker : WhatsApp sépare les stickers animés des fixes. Crée-en un nouveau.</string>
     <string name="recording_photo">Photo</string>
@@ -394,4 +394,15 @@
     <string name="tile_subtitle_cancel">Annuler</string>
     <string name="tile_subtitle_stop">Arrêter</string>
     <string name="sticker_accessibility_text">Sticker animé</string>
+    <string name="album_title">Dans quel album ?</string>
+    <string name="album_last_used">Le dernier que tu as utilisé</string>
+    <string name="album_default">L\'album de l\'appli</string>
+    <string name="album_new">Nouvel album</string>
+    <string name="album_new_text">Donne-lui un nom. Tu le retrouveras dans la galerie du téléphone.</string>
+    <string name="album_name_hint">Nom de l\'album</string>
+    <string name="album_create">Créer et enregistrer</string>
+    <string name="album_from_phone">Choisir sur le téléphone</string>
+    <string name="album_from_phone_text">Un album que tu as déjà dans la galerie</string>
+    <string name="album_error_name">Ce nom ne convient pas. Essaies-en un autre avec des lettres ou des chiffres.</string>
+    <string name="album_error_gone">L\'album %1$s n\'existe plus. Enregistre à nouveau et choisis-en un autre.</string>
 </resources>

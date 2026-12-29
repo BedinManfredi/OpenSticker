@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -426,7 +427,7 @@ fun PreviewScreen(
                             text = stringResource(
                                 if (state.isPhoto) R.string.preview_save_photo else R.string.preview_save_video
                             ),
-                            onClick = viewModel::saveVideo,
+                            onClick = viewModel::chooseAlbum,
                             enabled = idle,
                             modifier = Modifier.weight(1f)
                         )
@@ -440,6 +441,8 @@ fun PreviewScreen(
             }
         }
     }
+
+    AlbumSheet(state, viewModel)
 
     if (confirmReset) {
         AppDialog(
@@ -780,45 +783,17 @@ internal fun PackChooserSheet(
                 )
             }
             choices.forEach { choice ->
-                val selected = choice.pack.id == selectedId
-                val border = if (selected) colors.accent else colors.outline
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(AppShapes.button)
-                        .border(if (selected) 2.dp else 1.dp, border, AppShapes.button)
-                        .clickable(enabled = !choice.full) { onSelect(choice.pack.id) }
-                        .padding(Spacing.m),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            choice.pack.name,
-                            style = AppType.title,
-                            color = if (choice.full) colors.onSurfaceVariant else colors.onBackground
-                        )
-                        Text(
-                            if (choice.full) {
-                                stringResource(R.string.chooser_full)
-                            } else {
-                                stringResource(
-                                    R.string.chooser_count,
-                                    choice.count,
-                                    StickerPackRepository.MAX_PER_PACK
-                                )
-                            },
-                            style = AppType.bodySmall,
-                            color = colors.onSurfaceVariant
-                        )
-                    }
-                    Box(
-                        Modifier.size(20.dp).border(2.dp, border, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (selected) Box(Modifier.size(10.dp).background(colors.accent, CircleShape))
-                    }
-                }
+                ChoiceRow(
+                    title = choice.pack.name,
+                    detail = if (choice.full) {
+                        stringResource(R.string.chooser_full)
+                    } else {
+                        stringResource(R.string.chooser_count, choice.count, StickerPackRepository.MAX_PER_PACK)
+                    },
+                    selected = choice.pack.id == selectedId,
+                    enabled = !choice.full,
+                    onClick = { onSelect(choice.pack.id) }
+                )
             }
             TextAction(text = stringResource(R.string.packs_new), onClick = onNewPack)
             PrimaryButton(
@@ -826,6 +801,37 @@ internal fun PackChooserSheet(
                 onClick = onConfirm,
                 enabled = selectedId != null
             )
+        }
+    }
+}
+
+/** One of the options of a bottom sheet: border and dot filled when it is the selected one. */
+@Composable
+internal fun ChoiceRow(
+    title: String,
+    detail: String?,
+    selected: Boolean,
+    onClick: () -> Unit,
+    enabled: Boolean = true
+) {
+    val colors = AppTheme.colors
+    val border = if (selected) colors.accent else colors.outline
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(AppShapes.button)
+            .border(if (selected) 2.dp else 1.dp, border, AppShapes.button)
+            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+            .padding(Spacing.m),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = AppType.title, color = if (enabled) colors.onBackground else colors.onSurfaceVariant)
+            if (detail != null) Text(detail, style = AppType.bodySmall, color = colors.onSurfaceVariant)
+        }
+        Box(Modifier.size(20.dp).border(2.dp, border, CircleShape), contentAlignment = Alignment.Center) {
+            if (selected) Box(Modifier.size(10.dp).background(colors.accent, CircleShape))
         }
     }
 }

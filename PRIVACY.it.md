@@ -2,7 +2,7 @@
 
 [English](PRIVACY.md) · **Italiano**
 
-_Ultimo aggiornamento: 21 dicembre 2026_
+_Ultimo aggiornamento: 29 dicembre 2026_
 
 OpenSticker è un'app Android che registra un'area dello schermo e la trasforma in un video o in uno sticker. La fa Manfredi Bedin, una persona privata in Italia, come progetto personale. In questa pagina "noi" vuol dire lui.
 
@@ -24,6 +24,7 @@ Manfredi Bedin, Italia. Contatto: <manfredi.apps@gmail.com>. Puoi anche aprire u
 - **Mostra sopra altre app.** Serve per mostrare la cornice sopra l'app che vuoi registrare.
 - **Notifiche.** Mostrano che una registrazione è in corso, con un pulsante per fermarla.
 - **I tuoi file.** Solo i video, le foto o i file audio che scegli tu, per farne uno sticker.
+- **L'album dove salvi.** Se scegli un album che hai già sul telefono, Android fa entrare l'app in quella cartella. L'app lo usa solo per salvarci i video e le foto che le chiedi di salvare, e per cancellarli se lo chiedi tu.
 - **WhatsApp.** Quando aggiungi un pacchetto, WhatsApp legge dall'app gli sticker di quel pacchetto. Nient'altro viene condiviso. Da lì in poi gli sticker sono in WhatsApp e vale l'informativa di WhatsApp.
 
 ## Cosa esce dal telefono
@@ -49,12 +50,12 @@ Per le segnalazioni di errore la base è il tuo consenso: parte solo se tocchi i
 
 ## Per quanto tempo restano i dati
 
-- Registrazioni, foto, sticker e pacchetti restano sul telefono finché non li cancelli tu dall'app o disinstalli l'app. I video che salvi in galleria restano lì finché non li cancelli tu.
+- Registrazioni, foto, sticker e pacchetti restano sul telefono finché non li cancelli tu dall'app o disinstalli l'app. I video e le foto che salvi in galleria restano lì finché non li cancelli tu.
 - Le segnalazioni di errore (solo versione GitHub) restano 90 giorni.
 
 ## Sicurezza
 
-I dati dell'app stanno nella sua cartella privata sul telefono, che le altre app non possono leggere. Fanno eccezione i video salvati in galleria e gli sticker di un pacchetto quando lo aggiungi a WhatsApp. Le segnalazioni di errore viaggiano cifrate (HTTPS).
+I dati dell'app stanno nella sua cartella privata sul telefono, che le altre app non possono leggere. Fanno eccezione i video e le foto salvati in galleria e gli sticker di un pacchetto quando lo aggiungi a WhatsApp. Le segnalazioni di errore viaggiano cifrate (HTTPS).
 
 ## I tuoi diritti
 
@@ -66,7 +67,7 @@ OpenSticker non è pensata per bambini sotto i 13 anni e non raccoglie consapevo
 
 ## Cancellare i dati
 
-Disinstallando l'app si cancella tutto quello che ha salvato. I video salvati in galleria restano lì finché non li cancelli tu. Non c'è un account da cancellare.
+Disinstallando l'app si cancella tutto quello che ha salvato. I video e le foto salvati in galleria restano lì finché non li cancelli tu. Non c'è un account da cancellare.
 
 ## Modifiche
 

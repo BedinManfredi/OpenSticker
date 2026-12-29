@@ -2,15 +2,19 @@ package com.bedinmanfredi.opensticker.data
 
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.ImageDecoder
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.os.Build
 import android.os.Environment
+import android.provider.DocumentsContract
 import android.provider.MediaStore
 import java.io.File
+import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -34,6 +38,7 @@ class RecordingRepository(context: Context) {
     }
 
     private val appContext = context.applicationContext
+    private val resolver = appContext.contentResolver
 
     private fun dir(): File = File(appContext.filesDir, "recordings").apply { mkdirs() }
 
@@ -62,7 +67,6 @@ class RecordingRepository(context: Context) {
      * into a sticker like one of them. Returns null when it is neither, or cannot be read.
      */
     fun importMedia(uri: Uri): File? = try {
-        val resolver = appContext.contentResolver
         val type = resolver.getType(uri).orEmpty()
         when {
             type.startsWith("video/") -> {
@@ -112,18 +116,19 @@ class RecordingRepository(context: Context) {
     fun hasGalleryCopy(file: File): Boolean = savedCopyMarker(file).exists()
 
     /**
-     * Deletes the recording from the app. With [alsoFromGallery] it also deletes the copy saved to
-     * the gallery; returns false only when that copy could not be deleted.
+     * Deletes the recording from the app. With [alsoFromGallery] it also deletes the copies saved
+     * to the gallery; returns false only when one of them could not be deleted.
      */
     fun delete(file: File, alsoFromGallery: Boolean = false): Boolean {
         val marker = savedCopyMarker(file)
         var galleryDeleted = true
         if (alsoFromGallery && marker.exists()) {
-            galleryDeleted = try {
-                appContext.contentResolver.delete(Uri.parse(marker.readText()), null, null)
-                true
-            } catch (_: Exception) {
-                false
+            marker.readLines().filter { it.isNotBlank() }.forEach { copy ->
+                try {
+                    deleteCopy(Uri.parse(copy))
+                } catch (_: Exception) {
+                    galleryDeleted = false
+                }
             }
         }
         marker.delete()
@@ -131,7 +136,14 @@ class RecordingRepository(context: Context) {
         return galleryDeleted
     }
 
+    /** Holds the address of each copy in the gallery, one per line: a recording can go into several albums. */
     private fun savedCopyMarker(file: File): File = File(file.parentFile, file.name + ".saved")
+
+    private fun addSavedCopy(file: File, copy: Uri) {
+        val marker = savedCopyMarker(file)
+        val before = if (marker.exists()) marker.readLines().filter { it.isNotBlank() } else emptyList()
+        marker.writeText((before + copy.toString()).joinToString("\n"))
+    }
 
     /** Full picture of a photo, or null when the file can't be read. */
     fun photo(file: File): Bitmap? = BitmapFactory.decodeFile(file.path)
@@ -259,18 +271,24 @@ class RecordingRepository(context: Context) {
         return BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
     }
 
-    /**
-     * Copies a video to Movies/OpenSticker, or a photo to Pictures/OpenSticker. Returns false if
-     * the copy failed. (The column names are the same for videos and images.)
-     */
-    fun saveToGallery(file: File): Boolean {
+    /** Copies a video or a photo into [album]. */
+    fun saveToGallery(file: File, album: GalleryAlbum): GallerySave {
+        val folder = album.folderUri?.let(Uri::parse)
+        return if (folder == null) saveToOwnAlbum(file, album) else saveToPickedFolder(file, folder)
+    }
+
+    /** An album made by the app needs no permission. (The column names are the same for videos and images.) */
+    private fun saveToOwnAlbum(file: File, album: GalleryAlbum): GallerySave {
         val photo = isPhoto(file)
-        val resolver = appContext.contentResolver
-        val folder = if (photo) Environment.DIRECTORY_PICTURES else Environment.DIRECTORY_MOVIES
+        // Photos and videos share one folder, so they are one album in the gallery. Not in the
+        // app's own album, whose videos have always been in Movies, nor on Android 10, which
+        // does not take videos in Pictures.
+        val inMovies = !photo && (album == GalleryAlbum.DEFAULT || Build.VERSION.SDK_INT < Build.VERSION_CODES.R)
+        val folder = if (inMovies) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_PICTURES
         val values = ContentValues().apply {
             put(MediaStore.Video.Media.DISPLAY_NAME, file.name)
-            put(MediaStore.Video.Media.MIME_TYPE, if (photo) "image/png" else "video/mp4")
-            put(MediaStore.Video.Media.RELATIVE_PATH, "$folder/OpenSticker")
+            put(MediaStore.Video.Media.MIME_TYPE, mimeType(file))
+            put(MediaStore.Video.Media.RELATIVE_PATH, "$folder/${album.name}")
             put(MediaStore.Video.Media.IS_PENDING, 1)
         }
         val collection = if (photo) {
@@ -278,22 +296,86 @@ class RecordingRepository(context: Context) {
         } else {
             MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
         }
-        val uri = resolver.insert(collection, values) ?: return false
+        var uri: Uri? = null
         return try {
-            val out = resolver.openOutputStream(uri)
-            if (out == null) {
-                resolver.delete(uri, null, null)
-                return false
-            }
-            out.use { stream -> file.inputStream().use { it.copyTo(stream) } }
+            uri = resolver.insert(collection, values) ?: return GallerySave.FAILED
+            copyInto(file, uri)
             values.clear()
             values.put(MediaStore.Video.Media.IS_PENDING, 0)
             resolver.update(uri, values, null, null)
-            savedCopyMarker(file).writeText(uri.toString())
-            true
+            addSavedCopy(file, uri)
+            GallerySave.SAVED
         } catch (_: Exception) {
+            uri?.let(::deleteQuietly)
+            GallerySave.FAILED
+        }
+    }
+
+    /** A folder picked on Android's page is written through the address that page gave. */
+    private fun saveToPickedFolder(file: File, tree: Uri): GallerySave {
+        val folder = try {
+            DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+                .takeIf(::documentExists)
+        } catch (_: Exception) {
+            null
+        } ?: return GallerySave.ALBUM_GONE
+        var uri: Uri? = null
+        return try {
+            uri = DocumentsContract.createDocument(resolver, folder, mimeType(file), file.name)
+                ?: return GallerySave.FAILED
+            copyInto(file, uri)
+            addSavedCopy(file, uri)
+            GallerySave.SAVED
+        } catch (_: Exception) {
+            uri?.let(::deleteQuietly)
+            GallerySave.FAILED
+        }
+    }
+
+    /**
+     * Turns the folder picked on Android's page into an album, and keeps the right to write there
+     * after the app is closed.
+     */
+    fun pickedAlbum(tree: Uri): GalleryAlbum {
+        try {
+            resolver.takePersistableUriPermission(
+                tree,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            )
+        } catch (_: SecurityException) {
+            // Not granted for good: it still works until the app is closed.
+        }
+        // The id looks like "primary:Pictures/Holidays".
+        val id = DocumentsContract.getTreeDocumentId(tree)
+        val name = id.substringAfterLast('/').substringAfterLast(':').ifEmpty { id }
+        return GalleryAlbum(name, tree.toString())
+    }
+
+    private fun mimeType(file: File): String = if (isPhoto(file)) "image/png" else "video/mp4"
+
+    private fun copyInto(file: File, uri: Uri) {
+        val out = resolver.openOutputStream(uri) ?: throw IOException("No stream for the copy")
+        out.use { stream -> file.inputStream().use { it.copyTo(stream) } }
+    }
+
+    private fun documentExists(uri: Uri): Boolean =
+        resolver.query(uri, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID), null, null, null)
+            ?.use { it.moveToFirst() } ?: false
+
+    /** Deletes a copy, wherever it was saved. One that is no longer there counts as deleted. */
+    private fun deleteCopy(uri: Uri) {
+        if (!DocumentsContract.isDocumentUri(appContext, uri)) {
             resolver.delete(uri, null, null)
-            false
+        } else if (documentExists(uri)) {
+            DocumentsContract.deleteDocument(resolver, uri)
+        }
+    }
+
+    private fun deleteQuietly(uri: Uri) {
+        try {
+            deleteCopy(uri)
+        } catch (_: Exception) {
+            // Half a copy may stay behind: nothing more can be done from here.
         }
     }
 }

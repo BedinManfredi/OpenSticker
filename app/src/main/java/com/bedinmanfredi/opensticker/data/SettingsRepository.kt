@@ -46,6 +46,23 @@ class SettingsRepository(context: Context) {
         dataStore.edit { it[LAST_PACK_ID] = id }
     }
 
+    /** Albums that received something, the last one used first. Empty until the first save. */
+    val usedAlbums: Flow<List<GalleryAlbum>> = dataStore.data.map { readAlbums(it) }
+
+    suspend fun rememberAlbum(album: GalleryAlbum) {
+        dataStore.edit { preferences ->
+            val albums = listOf(album) + (readAlbums(preferences) - album)
+            preferences[USED_ALBUMS] = GalleryAlbum.toJson(albums.take(MAX_ALBUMS))
+        }
+    }
+
+    suspend fun forgetAlbum(album: GalleryAlbum) {
+        dataStore.edit { it[USED_ALBUMS] = GalleryAlbum.toJson(readAlbums(it) - album) }
+    }
+
+    private fun readAlbums(preferences: Preferences): List<GalleryAlbum> =
+        preferences[USED_ALBUMS]?.let(GalleryAlbum::fromJson).orEmpty()
+
     /** True once the permission to record the phone's sound has been asked: it is asked only once. */
     val audioPermissionAsked: Flow<Boolean> = dataStore.data.map { it[AUDIO_PERMISSION_ASKED] ?: false }
 
@@ -54,10 +71,14 @@ class SettingsRepository(context: Context) {
     }
 
     private companion object {
+        /** More than these would make the list of albums too long to look through. */
+        const val MAX_ALBUMS = 6
+
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
         val TOUR_DONE = booleanPreferencesKey("tour_done")
         val LAST_PACK_ID = stringPreferencesKey("last_pack_id")
+        val USED_ALBUMS = stringPreferencesKey("used_albums")
         val AUDIO_PERMISSION_ASKED = booleanPreferencesKey("audio_permission_asked")
     }
 }

@@ -2,7 +2,7 @@
 
 **English** · [Italiano](PRIVACY.it.md)
 
-_Last updated: December 21, 2026_
+_Last updated: December 29, 2026_
 
 OpenSticker is an Android app that records an area of the screen and turns it into a video or a sticker. It is made by Manfredi Bedin, a private individual in Italy, as a personal project. On this page "we" means him.
 
@@ -24,6 +24,7 @@ Manfredi Bedin, Italy. Contact: <manfredi.apps@gmail.com>. You can also open an 
 - **Display over other apps.** Used to show the frame on top of the app you want to record.
 - **Notifications.** They show that a recording is in progress, with a button to stop it.
 - **Your files.** Only the videos, photos or audio files you pick, to make a sticker from them.
+- **The album you save to.** If you pick an album already on your phone, Android lets the app into that folder. The app only uses this to save there the videos and photos you ask it to, and to delete them if you ask.
 - **WhatsApp.** When you add a pack, WhatsApp reads that pack's stickers from the app. Nothing else is shared. From then on the stickers are in WhatsApp, and WhatsApp's privacy policy applies.
 
 ## What leaves your phone
@@ -49,12 +50,12 @@ For error reports the basis is your consent: a report is sent only if you tap th
 
 ## How long data is kept
 
-- Recordings, photos, stickers and packs stay on your phone until you delete them in the app or uninstall the app. Videos you save to your gallery stay there until you delete them.
+- Recordings, photos, stickers and packs stay on your phone until you delete them in the app or uninstall the app. Videos and photos you save to your gallery stay there until you delete them.
 - Error reports (GitHub version only) are kept for 90 days.
 
 ## Security
 
-The app's data is stored in its private folder on the phone, which other apps cannot read. The exceptions are videos saved to your gallery and a pack's stickers when you add it to WhatsApp. Error reports travel encrypted (HTTPS).
+The app's data is stored in its private folder on the phone, which other apps cannot read. The exceptions are videos and photos saved to your gallery and a pack's stickers when you add it to WhatsApp. Error reports travel encrypted (HTTPS).
 
 ## Your rights
 
@@ -66,7 +67,7 @@ OpenSticker is not meant for children under 13 and does not knowingly collect da
 
 ## Deleting your data
 
-Uninstalling the app deletes everything it saved. Videos saved to your gallery stay there until you delete them. There is no account to delete.
+Uninstalling the app deletes everything it saved. Videos and photos saved to your gallery stay there until you delete them. There is no account to delete.
 
 ## Changes
 

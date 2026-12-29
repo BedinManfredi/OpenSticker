@@ -11,7 +11,7 @@
     <string name="preview_not_found">रिकॉर्डिंग नहीं मिली।</string>
     <string name="preview_save_video">वीडियो सेव करें</string>
     <string name="preview_create_sticker">स्टिकर बनाएं</string>
-    <string name="preview_video_saved">वीडियो Movies/OpenSticker में सेव हो गया।</string>
+    <string name="preview_video_saved">वीडियो एल्बम %1$s में सेव हो गया।</string>
     <string name="preview_video_save_failed">वीडियो सेव नहीं हो सका। फिर से कोशिश करें।</string>
     <string name="preview_sticker_added">स्टिकर %1$s में जोड़ा गया</string>
     <string name="preview_sticker_added_silent">स्टिकर %1$s में बिना आवाज़ के जोड़ा गया: आवाज़ तैयार नहीं हो सकी।</string>
@@ -239,7 +239,7 @@
     <string name="tour_help_tile_title">फटाफट सेटिंग में सिर्फ़ आइकन दिखता है</string>
     <string name="tour_help_tile_text">फटाफट सेटिंग में पेंसिल पर टैप करें और OpenSticker की टाइल चौड़ी करें: नाम भी दिखने लगेगा।</string>
     <string name="tour_help_files_title">मेरी चीज़ें कहां जाती हैं?</string>
-    <string name="tour_help_files_text">सब कुछ आपके फ़ोन पर रहता है, कुछ भी इंटरनेट पर नहीं जाता। आपके सेव किए वीडियो गैलरी में, OpenSticker फ़ोल्डर में हैं।</string>
+    <string name="tour_help_files_text">सब कुछ आपके फ़ोन पर रहता है, कुछ भी इंटरनेट पर नहीं जाता। आपके सेव किए वीडियो और फ़ोटो गैलरी में, आपके चुने हुए एल्बम में हैं।</string>
     <string name="tour_help_again">यह टूर आप जब चाहें %1$s में «%2$s» से फिर देख सकते हैं।</string>
     <string name="update_title">नया वर्शन आया है</string>
     <string name="update_text">OpenSticker %1$s आ गया है। इसे डाउनलोड करें और इसी के ऊपर इंस्टॉल करें: आपके स्टिकर और रिकॉर्डिंग बने रहेंगे।</string>
@@ -289,7 +289,7 @@
     <string name="preview_mode_free">खुला हिस्सा</string>
     <string name="preview_loop_hint">वीडियो हर %1$s में दोहराता है। स्टिकर सिर्फ़ एक चक्कर लेता है, ताकि दोहरा न बने। आप हिस्सा खिसका सकते हैं या नीले हैंडल खींच सकते हैं।</string>
     <string name="preview_save_photo">फ़ोटो सेव करें</string>
-    <string name="preview_photo_saved">फ़ोटो Pictures/OpenSticker में सेव हो गई।</string>
+    <string name="preview_photo_saved">फ़ोटो एल्बम %1$s में सेव हो गई।</string>
     <string name="preview_photo_save_failed">फ़ोटो सेव नहीं हुई। फिर से कोशिश करें।</string>
     <string name="chooser_none">कोई पैक यह स्टिकर नहीं ले सकता: WhatsApp चलने वाले और स्थिर स्टिकर अलग पैक में रखता है। नया पैक बनाएं।</string>
     <string name="recording_photo">फ़ोटो</string>
@@ -385,4 +385,15 @@
     <string name="tile_subtitle_cancel">रद्द करें</string>
     <string name="tile_subtitle_stop">रोकें</string>
     <string name="sticker_accessibility_text">चलने वाला स्टिकर</string>
+    <string name="album_title">किस एल्बम में?</string>
+    <string name="album_last_used">आपका पिछली बार इस्तेमाल किया हुआ</string>
+    <string name="album_default">ऐप का एल्बम</string>
+    <string name="album_new">नया एल्बम</string>
+    <string name="album_new_text">इसे एक नाम दें। यह आपको फ़ोन की गैलरी में मिलेगा।</string>
+    <string name="album_name_hint">एल्बम का नाम</string>
+    <string name="album_create">बनाएँ और सेव करें</string>
+    <string name="album_from_phone">फ़ोन से चुनें</string>
+    <string name="album_from_phone_text">गैलरी में पहले से मौजूद एल्बम</string>
+    <string name="album_error_name">यह नाम नहीं चलेगा। अक्षरों या अंकों वाला कोई दूसरा नाम आज़माएँ।</string>
+    <string name="album_error_gone">एल्बम %1$s अब मौजूद नहीं है। फिर से सेव करें और कोई दूसरा चुनें।</string>
 </resources>

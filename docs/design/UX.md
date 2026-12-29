@@ -39,6 +39,8 @@ Appena lo sticker è creato l'anteprima si chiude e si apre il pacchetto che lo 
 
 "Crea sticker" apre dal basso "In quale pacchetto?": elenco dei pacchetti (preselezionato l'ultimo usato, quelli pieni non selezionabili), "Nuovo pacchetto" e la conferma.
 
+**Album dove salvare** (mockup "Scegliere l'album dove salvare", versione A, 29/12/2026): "Salva immagine" e "Salva video" aprono dal basso "In quale album?". In cima, già scelto, l'ultimo album usato; poi gli altri già usati e quello dell'app, OpenSticker. "Nuovo album" chiede il nome e salva subito; "Scegli dal telefono" apre la pagina di Android e, scelta la cartella, salva subito. Nell'anteprima non c'è nessuna riga fissa sull'album. Alla fine: "Immagine salvata nell'album …".
+
 ## Foto
 
 Nella barra dell'overlay, accanto al rosso, c'è la macchina fotografica: prende l'area così com'è (senza cornice) e apre l'anteprima, dove al posto del video c'è l'immagine e non c'è il tratto da scegliere. Da lì "Crea sticker" fa uno sticker fermo. Le foto stanno nell'elenco Registrazioni insieme ai video, con scritto "Foto".

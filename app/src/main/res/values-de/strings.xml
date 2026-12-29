@@ -11,7 +11,7 @@
     <string name="preview_not_found">Aufnahme nicht gefunden.</string>
     <string name="preview_save_video">Video speichern</string>
     <string name="preview_create_sticker">Sticker erstellen</string>
-    <string name="preview_video_saved">Video in Movies/OpenSticker gespeichert.</string>
+    <string name="preview_video_saved">Video im Album %1$s gespeichert.</string>
     <string name="preview_video_save_failed">Video konnte nicht gespeichert werden. Versuch es noch mal.</string>
     <string name="preview_sticker_added">Sticker zu %1$s hinzugefügt</string>
     <string name="preview_sticker_added_silent">Sticker zu %1$s hinzugefügt, ohne Ton: der Ton konnte nicht vorbereitet werden.</string>
@@ -239,7 +239,7 @@
     <string name="tour_help_tile_title">In den Schnelleinstellungen sehe ich nur das Symbol</string>
     <string name="tour_help_tile_text">Tippe auf den Stift in den Schnelleinstellungen und mach die Kachel von OpenSticker breiter: Dann erscheint auch der Name.</string>
     <string name="tour_help_files_title">Wo landen meine Sachen?</string>
-    <string name="tour_help_files_text">Alles bleibt auf deinem Handy, nichts geht ins Internet. Die Videos, die du speicherst, sind in der Galerie, im Ordner OpenSticker.</string>
+    <string name="tour_help_files_text">Alles bleibt auf deinem Handy, nichts geht ins Internet. Die Videos und Fotos, die du speicherst, sind in der Galerie, im Album, das du gewählt hast.</string>
     <string name="tour_help_again">Diesen Rundgang siehst du jederzeit wieder unter %1$s, «%2$s».</string>
     <string name="update_title">Eine neue Version ist da</string>
     <string name="update_text">OpenSticker %1$s ist erschienen. Lade sie herunter und installiere sie über diese: deine Sticker und Aufnahmen bleiben.</string>
@@ -289,7 +289,7 @@
     <string name="preview_mode_free">Freier Abschnitt</string>
     <string name="preview_loop_hint">Das Video wiederholt sich alle %1$s. Der Sticker nutzt nur eine Runde, damit er nicht doppelt wird. Du kannst den Abschnitt verschieben oder an den blauen Griffen ziehen.</string>
     <string name="preview_save_photo">Foto speichern</string>
-    <string name="preview_photo_saved">Foto in Pictures/OpenSticker gespeichert.</string>
+    <string name="preview_photo_saved">Foto im Album %1$s gespeichert.</string>
     <string name="preview_photo_save_failed">Foto nicht gespeichert. Versuch es noch mal.</string>
     <string name="chooser_none">Kein Paket kann diesen Sticker aufnehmen: WhatsApp trennt bewegte und unbewegte Sticker. Erstelle ein neues.</string>
     <string name="recording_photo">Foto</string>
@@ -385,4 +385,15 @@
     <string name="tile_subtitle_cancel">Abbrechen</string>
     <string name="tile_subtitle_stop">Stopp</string>
     <string name="sticker_accessibility_text">Animierter Sticker</string>
+    <string name="album_title">In welches Album?</string>
+    <string name="album_last_used">Das zuletzt benutzte</string>
+    <string name="album_default">Das Album der App</string>
+    <string name="album_new">Neues Album</string>
+    <string name="album_new_text">Gib ihm einen Namen. Du findest es in der Galerie deines Handys.</string>
+    <string name="album_name_hint">Name des Albums</string>
+    <string name="album_create">Erstellen und speichern</string>
+    <string name="album_from_phone">Vom Handy wählen</string>
+    <string name="album_from_phone_text">Ein Album, das du schon in der Galerie hast</string>
+    <string name="album_error_name">Dieser Name geht nicht. Versuch einen anderen mit Buchstaben oder Zahlen.</string>
+    <string name="album_error_gone">Das Album %1$s gibt es nicht mehr. Speichere noch mal und wähle ein anderes.</string>
 </resources>

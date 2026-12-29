@@ -14,6 +14,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.bedinmanfredi.opensticker.R
+import com.bedinmanfredi.opensticker.data.GalleryAlbum
+import com.bedinmanfredi.opensticker.data.GallerySave
 import com.bedinmanfredi.opensticker.data.RecordingRepository
 import com.bedinmanfredi.opensticker.data.SettingsRepository
 import com.bedinmanfredi.opensticker.sticker.Framing
@@ -117,6 +119,8 @@ data class PreviewUiState(
     /** Packs offered by the "Which pack?" sheet, or null when the sheet is closed. */
     val packChoices: List<PackChoice>? = null,
     val selectedPackId: String? = null,
+    /** Albums offered by the "Which album?" sheet, or null when the sheet is closed. */
+    val albums: AlbumChoices? = null,
     /** True once the recording has been deleted: the screen should close. */
     val deleted: Boolean = false
 ) {
@@ -156,6 +160,9 @@ class CustomSound(val file: File, val name: String?, val durationMs: Long, val p
 const val MIN_SOUND_USE_MS = 300L
 
 data class MicUiState(val levels: List<Float> = emptyList(), val elapsedMs: Long = 0L)
+
+/** [lastUsed] is null until something has been saved. */
+data class AlbumChoices(val albums: List<GalleryAlbum>, val lastUsed: GalleryAlbum?, val selected: GalleryAlbum)
 
 data class PackChoice(val pack: StickerPack, val count: Int, val full: Boolean)
 
@@ -825,17 +832,62 @@ class PreviewViewModel(application: Application, savedStateHandle: SavedStateHan
         _uiState.update { it.copy(message = message) }
     }
 
-    fun saveVideo() {
+    /** Opens the "Which album?" sheet, on the album used last time. */
+    fun chooseAlbum() {
         if (_uiState.value.busy) return
         viewModelScope.launch {
-            _uiState.update { it.copy(busy = true, progress = 0f, message = null) }
-            val saved = withContext(Dispatchers.IO) { recordings.saveToGallery(file) }
-            val message = when {
-                !saved -> if (isPhoto) R.string.preview_photo_save_failed else R.string.preview_video_save_failed
-                isPhoto -> R.string.preview_photo_saved
-                else -> R.string.preview_video_saved
+            val used = settings.usedAlbums.first()
+            val albums = if (GalleryAlbum.DEFAULT in used) used else used + GalleryAlbum.DEFAULT
+            _uiState.update {
+                it.copy(albums = AlbumChoices(albums, lastUsed = used.firstOrNull(), selected = albums.first()))
             }
-            _uiState.update { it.copy(busy = false, message = UiText(message)) }
+        }
+    }
+
+    fun selectAlbum(album: GalleryAlbum) {
+        _uiState.update { it.copy(albums = it.albums?.copy(selected = album)) }
+    }
+
+    fun dismissAlbums() {
+        _uiState.update { it.copy(albums = null) }
+    }
+
+    /** Saves into the album selected in the sheet. */
+    fun saveToSelectedAlbum() {
+        _uiState.value.albums?.let { save(it.selected) }
+    }
+
+    /** Saves into an album with a new name; the folder is made along with its first file. */
+    fun saveToNewAlbum(name: String) {
+        val album = GalleryAlbum.named(name)
+        if (album != null) {
+            save(album)
+        } else {
+            _uiState.update { it.copy(albums = null, message = UiText(R.string.album_error_name)) }
+        }
+    }
+
+    /** Saves into the folder picked on Android's page. */
+    fun saveToPickedFolder(folder: Uri) = save(recordings.pickedAlbum(folder))
+
+    private fun save(album: GalleryAlbum) {
+        if (_uiState.value.busy) return
+        _uiState.update { it.copy(busy = true, progress = 0f, message = null, albums = null) }
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) { recordings.saveToGallery(file, album) }
+            val message = when (result) {
+                GallerySave.SAVED -> {
+                    settings.rememberAlbum(album)
+                    UiText(if (isPhoto) R.string.preview_photo_saved else R.string.preview_video_saved, album.name)
+                }
+                GallerySave.ALBUM_GONE -> {
+                    settings.forgetAlbum(album)
+                    UiText(R.string.album_error_gone, album.name)
+                }
+                GallerySave.FAILED ->
+                    UiText(if (isPhoto) R.string.preview_photo_save_failed else R.string.preview_video_save_failed)
+            }
+            _uiState.update { it.copy(busy = false, message = message) }
         }
     }
 

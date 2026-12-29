@@ -11,7 +11,7 @@
     <string name="preview_not_found">Rekaman tidak ditemukan.</string>
     <string name="preview_save_video">Simpan video</string>
     <string name="preview_create_sticker">Buat stiker</string>
-    <string name="preview_video_saved">Video disimpan di Movies/OpenSticker.</string>
+    <string name="preview_video_saved">Video disimpan di album %1$s.</string>
     <string name="preview_video_save_failed">Video tidak bisa disimpan. Coba lagi.</string>
     <string name="preview_sticker_added">Stiker ditambahkan ke %1$s</string>
     <string name="preview_sticker_added_silent">Stiker ditambahkan ke %1$s tanpa suara: suaranya tidak bisa disiapkan.</string>
@@ -239,7 +239,7 @@
     <string name="tour_help_tile_title">Di Setelan Cepat hanya terlihat ikonnya</string>
     <string name="tour_help_tile_text">Ketuk pensil di Setelan Cepat dan lebarkan kotak OpenSticker: namanya juga akan muncul.</string>
     <string name="tour_help_files_title">Ke mana barang-barangku pergi?</string>
-    <string name="tour_help_files_text">Semuanya tetap di ponselmu, tidak ada yang dikirim ke internet. Video yang kamu simpan ada di galeri, di folder OpenSticker.</string>
+    <string name="tour_help_files_text">Semuanya tetap di ponselmu, tidak ada yang dikirim ke internet. Video dan foto yang kamu simpan ada di galeri, di album yang kamu pilih.</string>
     <string name="tour_help_again">Kamu bisa melihat tur ini lagi kapan saja dari %1$s, «%2$s».</string>
     <string name="update_title">Ada versi baru</string>
     <string name="update_text">OpenSticker %1$s sudah keluar. Unduh dan pasang di atas versi ini: stiker dan rekamanmu tetap ada.</string>
@@ -287,7 +287,7 @@
     <string name="preview_mode_free">Potongan bebas</string>
     <string name="preview_loop_hint">Videonya berulang setiap %1$s. Stiker hanya memakai satu putaran, jadi tidak dobel. Kamu bisa memindahkan potongan atau menarik pegangan biru.</string>
     <string name="preview_save_photo">Simpan foto</string>
-    <string name="preview_photo_saved">Foto disimpan di Pictures/OpenSticker.</string>
+    <string name="preview_photo_saved">Foto disimpan di album %1$s.</string>
     <string name="preview_photo_save_failed">Foto tidak tersimpan. Coba lagi.</string>
     <string name="chooser_none">Tidak ada paket yang bisa menerima stiker ini: WhatsApp memisahkan stiker bergerak dan diam. Buat paket baru.</string>
     <string name="recording_photo">Foto</string>
@@ -376,4 +376,15 @@
     <string name="tile_subtitle_cancel">Batal</string>
     <string name="tile_subtitle_stop">Berhenti</string>
     <string name="sticker_accessibility_text">Stiker bergerak</string>
+    <string name="album_title">Di album mana?</string>
+    <string name="album_last_used">Yang terakhir kamu pakai</string>
+    <string name="album_default">Album aplikasi</string>
+    <string name="album_new">Album baru</string>
+    <string name="album_new_text">Beri nama. Kamu bisa menemukannya di galeri ponsel.</string>
+    <string name="album_name_hint">Nama album</string>
+    <string name="album_create">Buat dan simpan</string>
+    <string name="album_from_phone">Pilih dari ponsel</string>
+    <string name="album_from_phone_text">Album yang sudah ada di galeri</string>
+    <string name="album_error_name">Nama ini tidak bisa dipakai. Coba nama lain dengan huruf atau angka.</string>
+    <string name="album_error_gone">Album %1$s sudah tidak ada. Simpan lagi dan pilih yang lain.</string>
 </resources>

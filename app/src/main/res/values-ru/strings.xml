@@ -11,7 +11,7 @@
     <string name="preview_not_found">Запись не найдена.</string>
     <string name="preview_save_video">Сохранить видео</string>
     <string name="preview_create_sticker">Создать стикер</string>
-    <string name="preview_video_saved">Видео сохранено в Movies/OpenSticker.</string>
+    <string name="preview_video_saved">Видео сохранено в альбом %1$s.</string>
     <string name="preview_video_save_failed">Не удалось сохранить видео. Попробуй ещё раз.</string>
     <string name="preview_sticker_added">Стикер добавлен в %1$s</string>
     <string name="preview_sticker_added_silent">Стикер добавлен в %1$s без звука: звук не удалось подготовить.</string>
@@ -239,7 +239,7 @@
     <string name="tour_help_tile_title">В быстрых настройках видна только иконка</string>
     <string name="tour_help_tile_text">Нажми карандаш в быстрых настройках и расширь плитку OpenSticker: появится и название.</string>
     <string name="tour_help_files_title">Куда попадают мои файлы?</string>
-    <string name="tour_help_files_text">Всё остаётся на твоём телефоне, ничего не уходит в интернет. Сохранённые видео лежат в галерее, в папке OpenSticker.</string>
+    <string name="tour_help_files_text">Всё остаётся на твоём телефоне, ничего не уходит в интернет. Сохранённые видео и фото лежат в галерее, в выбранном тобой альбоме.</string>
     <string name="tour_help_again">Этот обзор можно посмотреть снова в любой момент: %1$s, «%2$s».</string>
     <string name="update_title">Вышла новая версия</string>
     <string name="update_text">Вышел OpenSticker %1$s. Скачай и установи поверх этой версии: стикеры и записи сохранятся.</string>
@@ -293,7 +293,7 @@
     <string name="preview_mode_free">Свободный отрезок</string>
     <string name="preview_loop_hint">Видео повторяется каждые %1$s. Стикер берёт только один круг, чтобы не получился двойным. Можно сдвинуть отрезок или потянуть синие ручки.</string>
     <string name="preview_save_photo">Сохранить фото</string>
-    <string name="preview_photo_saved">Фото сохранено в Pictures/OpenSticker.</string>
+    <string name="preview_photo_saved">Фото сохранено в альбом %1$s.</string>
     <string name="preview_photo_save_failed">Фото не сохранено. Попробуй ещё раз.</string>
     <string name="chooser_none">Ни один набор не может принять этот стикер: WhatsApp хранит анимированные и неподвижные стикеры в разных наборах. Создай новый.</string>
     <string name="recording_photo">Фото</string>
@@ -403,4 +403,15 @@
     <string name="tile_subtitle_cancel">Отмена</string>
     <string name="tile_subtitle_stop">Стоп</string>
     <string name="sticker_accessibility_text">Анимированный стикер</string>
+    <string name="album_title">В какой альбом?</string>
+    <string name="album_last_used">Последний использованный</string>
+    <string name="album_default">Альбом приложения</string>
+    <string name="album_new">Новый альбом</string>
+    <string name="album_new_text">Дай ему название. Он появится в галерее телефона.</string>
+    <string name="album_name_hint">Название альбома</string>
+    <string name="album_create">Создать и сохранить</string>
+    <string name="album_from_phone">Выбрать на телефоне</string>
+    <string name="album_from_phone_text">Альбом, который уже есть в галерее</string>
+    <string name="album_error_name">Такое название не подходит. Попробуй другое, с буквами или цифрами.</string>
+    <string name="album_error_gone">Альбома %1$s больше нет. Сохрани ещё раз и выбери другой.</string>
 </resources>

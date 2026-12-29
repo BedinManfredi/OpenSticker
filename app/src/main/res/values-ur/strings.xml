@@ -11,7 +11,7 @@
     <string name="preview_not_found">ریکارڈنگ نہیں ملی۔</string>
     <string name="preview_save_video">ویڈیو محفوظ کریں</string>
     <string name="preview_create_sticker">اسٹیکر بنائیں</string>
-    <string name="preview_video_saved">ویڈیو Movies/OpenSticker میں محفوظ ہو گئی۔</string>
+    <string name="preview_video_saved">ویڈیو البم %1$s میں محفوظ ہو گئی۔</string>
     <string name="preview_video_save_failed">ویڈیو محفوظ نہیں ہو سکی۔ دوبارہ کوشش کریں۔</string>
     <string name="preview_sticker_added">اسٹیکر %1$s میں شامل ہو گیا</string>
     <string name="preview_sticker_added_silent">اسٹیکر %1$s میں بغیر آواز کے شامل ہوا: آواز تیار نہیں ہو سکی۔</string>
@@ -239,7 +239,7 @@
     <string name="tour_help_tile_title">فوری ترتیبات میں صرف آئیکن نظر آتا ہے</string>
     <string name="tour_help_tile_text">فوری ترتیبات میں پنسل پر ٹیپ کریں اور OpenSticker کا ٹائل چوڑا کریں: نام بھی نظر آنے لگے گا۔</string>
     <string name="tour_help_files_title">میری چیزیں کہاں جاتی ہیں؟</string>
-    <string name="tour_help_files_text">سب کچھ آپ کے فون پر رہتا ہے، کچھ بھی انٹرنیٹ پر نہیں جاتا۔ آپ کی محفوظ کی گئی ویڈیوز گیلری میں، OpenSticker فولڈر میں ہیں۔</string>
+    <string name="tour_help_files_text">سب کچھ آپ کے فون پر رہتا ہے، کچھ بھی انٹرنیٹ پر نہیں جاتا۔ آپ کی محفوظ کی گئی ویڈیوز اور تصویریں گیلری میں، آپ کے چنے ہوئے البم میں ہیں۔</string>
     <string name="tour_help_again">یہ ٹور آپ جب چاہیں %1$s میں «%2$s» سے دوبارہ دیکھ سکتے ہیں۔</string>
     <string name="update_title">نیا ورژن دستیاب ہے</string>
     <string name="update_text">OpenSticker %1$s آ گیا ہے۔ اسے ڈاؤن لوڈ کریں اور اسی کے اوپر انسٹال کریں: آپ کے اسٹیکر اور ریکارڈنگز رہیں گی۔</string>
@@ -289,7 +289,7 @@
     <string name="preview_mode_free">آزاد حصہ</string>
     <string name="preview_loop_hint">ویڈیو ہر %1$s میں دہراتی ہے۔ اسٹیکر صرف ایک چکر لیتا ہے تاکہ دوہرا نہ بنے۔ آپ حصہ سرکا سکتے ہیں یا نیلے ہینڈل کھینچ سکتے ہیں۔</string>
     <string name="preview_save_photo">تصویر محفوظ کریں</string>
-    <string name="preview_photo_saved">تصویر Pictures/OpenSticker میں محفوظ ہو گئی۔</string>
+    <string name="preview_photo_saved">تصویر البم %1$s میں محفوظ ہو گئی۔</string>
     <string name="preview_photo_save_failed">تصویر محفوظ نہیں ہوئی۔ دوبارہ کوشش کریں۔</string>
     <string name="chooser_none">کوئی پیک یہ اسٹیکر نہیں لے سکتا: WhatsApp چلتے اور ساکن اسٹیکر الگ پیکوں میں رکھتا ہے۔ نیا پیک بنائیں۔</string>
     <string name="recording_photo">تصویر</string>
@@ -385,4 +385,15 @@
     <string name="tile_subtitle_cancel">منسوخ کریں</string>
     <string name="tile_subtitle_stop">روکیں</string>
     <string name="sticker_accessibility_text">چلتا اسٹیکر</string>
+    <string name="album_title">کس البم میں؟</string>
+    <string name="album_last_used">آخری بار استعمال کیا گیا</string>
+    <string name="album_default">ایپ کا البم</string>
+    <string name="album_new">نیا البم</string>
+    <string name="album_new_text">اسے ایک نام دیں۔ یہ آپ کو فون کی گیلری میں ملے گا۔</string>
+    <string name="album_name_hint">البم کا نام</string>
+    <string name="album_create">بنائیں اور محفوظ کریں</string>
+    <string name="album_from_phone">فون سے چنیں</string>
+    <string name="album_from_phone_text">گیلری میں پہلے سے موجود البم</string>
+    <string name="album_error_name">یہ نام نہیں چلے گا۔ حروف یا اعداد والا کوئی اور نام آزمائیں۔</string>
+    <string name="album_error_gone">البم %1$s اب موجود نہیں۔ دوبارہ محفوظ کریں اور کوئی اور چنیں۔</string>
 </resources>

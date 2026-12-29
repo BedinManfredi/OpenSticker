@@ -13,7 +13,7 @@
     <string name="preview_not_found">Registrazione non trovata.</string>
     <string name="preview_save_video">Salva video</string>
     <string name="preview_create_sticker">Crea sticker</string>
-    <string name="preview_video_saved">Video salvato in Movies/OpenSticker.</string>
+    <string name="preview_video_saved">Video salvato nell\'album %1$s.</string>
     <string name="preview_video_save_failed">Video non salvato. Riprova.</string>
     <string name="preview_sticker_added">Sticker aggiunto a %1$s</string>
     <string name="preview_sticker_added_silent">Sticker aggiunto a %1$s, senza suono: non è stato possibile prepararlo.</string>
@@ -248,7 +248,7 @@
     <string name="tour_help_tile_title">Nella tendina vedo solo l\'icona</string>
     <string name="tour_help_tile_text">Tocca la matita della tendina e allarga il riquadro di OpenSticker: compare anche la scritta.</string>
     <string name="tour_help_files_title">Dove finiscono le mie cose?</string>
-    <string name="tour_help_files_text">Tutto resta sul tuo telefono, niente va su internet. I video che salvi sono in galleria, nella cartella OpenSticker.</string>
+    <string name="tour_help_files_text">Tutto resta sul tuo telefono, niente va su internet. I video e le immagini che salvi sono in galleria, nell\'album che hai scelto.</string>
     <string name="tour_help_again">Questo tour lo rivedi quando vuoi da %1$s, «%2$s».</string>
 
     <string name="update_title">C\'è una versione nuova</string>
@@ -307,7 +307,7 @@
     <string name="preview_loop_hint">Il video si ripete ogni %1$s. Lo sticker usa un giro solo, così non esce doppio. Puoi spostare il tratto o tirare le maniglie blu.</string>
 
     <string name="preview_save_photo">Salva immagine</string>
-    <string name="preview_photo_saved">Immagine salvata in Pictures/OpenSticker.</string>
+    <string name="preview_photo_saved">Immagine salvata nell\'album %1$s.</string>
     <string name="preview_photo_save_failed">Immagine non salvata. Riprova.</string>
     <string name="chooser_none">Nessun pacchetto può ricevere questo sticker: WhatsApp tiene separati gli sticker animati e quelli fermi. Creane uno nuovo.</string>
     <string name="recording_photo">Foto</string>
@@ -409,4 +409,15 @@
     <string name="tile_subtitle_stop">Stop</string>
 
     <string name="sticker_accessibility_text">Sticker animato</string>
+    <string name="album_title">In quale album?</string>
+    <string name="album_last_used">L\'ultimo che hai usato</string>
+    <string name="album_default">L\'album dell\'app</string>
+    <string name="album_new">Nuovo album</string>
+    <string name="album_new_text">Dagli un nome. Lo ritrovi nella galleria del telefono.</string>
+    <string name="album_name_hint">Nome dell\'album</string>
+    <string name="album_create">Crea e salva</string>
+    <string name="album_from_phone">Scegli dal telefono</string>
+    <string name="album_from_phone_text">Un album che hai già in galleria</string>
+    <string name="album_error_name">Questo nome non va bene. Provane un altro con lettere o numeri.</string>
+    <string name="album_error_gone">L\'album %1$s non c\'è più. Salva di nuovo e scegline un altro.</string>
 </resources>

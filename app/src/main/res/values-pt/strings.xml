@@ -11,7 +11,7 @@
     <string name="preview_not_found">Gravação não encontrada.</string>
     <string name="preview_save_video">Salvar vídeo</string>
     <string name="preview_create_sticker">Criar figurinha</string>
-    <string name="preview_video_saved">Vídeo salvo em Movies/OpenSticker.</string>
+    <string name="preview_video_saved">Vídeo salvo no álbum %1$s.</string>
     <string name="preview_video_save_failed">Não foi possível salvar o vídeo. Tente de novo.</string>
     <string name="preview_sticker_added">Figurinha adicionada a %1$s</string>
     <string name="preview_sticker_added_silent">Figurinha adicionada a %1$s, sem som: não foi possível preparar o som.</string>
@@ -239,7 +239,7 @@
     <string name="tour_help_tile_title">Nas Configurações rápidas só vejo o ícone</string>
     <string name="tour_help_tile_text">Toque no lápis das Configurações rápidas e aumente o bloco do OpenSticker: o nome também aparece.</string>
     <string name="tour_help_files_title">Para onde vão as minhas coisas?</string>
-    <string name="tour_help_files_text">Tudo fica no seu celular, nada vai para a internet. Os vídeos que você salva estão na galeria, na pasta OpenSticker.</string>
+    <string name="tour_help_files_text">Tudo fica no seu celular, nada vai para a internet. Os vídeos e as fotos que você salva estão na galeria, no álbum que você escolheu.</string>
     <string name="tour_help_again">Você pode rever este tour quando quiser em %1$s, «%2$s».</string>
     <string name="update_title">Há uma versão nova</string>
     <string name="update_text">Saiu o OpenSticker %1$s. Baixe e instale por cima deste: suas figurinhas e gravações continuam.</string>
@@ -291,7 +291,7 @@
     <string name="preview_mode_free">Trecho livre</string>
     <string name="preview_loop_hint">O vídeo se repete a cada %1$s. A figurinha usa uma volta só, para não sair dobrada. Você pode mover o trecho ou puxar as alças azuis.</string>
     <string name="preview_save_photo">Salvar foto</string>
-    <string name="preview_photo_saved">Foto salva em Pictures/OpenSticker.</string>
+    <string name="preview_photo_saved">Foto salva no álbum %1$s.</string>
     <string name="preview_photo_save_failed">Foto não salva. Tente de novo.</string>
     <string name="chooser_none">Nenhum pacote pode receber esta figurinha: o WhatsApp separa as animadas das paradas. Crie um novo.</string>
     <string name="recording_photo">Foto</string>
@@ -394,4 +394,15 @@
     <string name="tile_subtitle_cancel">Cancelar</string>
     <string name="tile_subtitle_stop">Parar</string>
     <string name="sticker_accessibility_text">Figurinha animada</string>
+    <string name="album_title">Em qual álbum?</string>
+    <string name="album_last_used">O último que você usou</string>
+    <string name="album_default">O álbum do app</string>
+    <string name="album_new">Novo álbum</string>
+    <string name="album_new_text">Dê um nome a ele. Você o encontra na galeria do celular.</string>
+    <string name="album_name_hint">Nome do álbum</string>
+    <string name="album_create">Criar e salvar</string>
+    <string name="album_from_phone">Escolher do celular</string>
+    <string name="album_from_phone_text">Um álbum que você já tem na galeria</string>
+    <string name="album_error_name">Este nome não serve. Tente outro com letras ou números.</string>
+    <string name="album_error_gone">O álbum %1$s não existe mais. Salve de novo e escolha outro.</string>
 </resources>

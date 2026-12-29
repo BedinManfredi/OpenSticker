@@ -11,7 +11,7 @@
     <string name="preview_not_found">Kayıt bulunamadı.</string>
     <string name="preview_save_video">Videoyu kaydet</string>
     <string name="preview_create_sticker">Çıkartma oluştur</string>
-    <string name="preview_video_saved">Video Movies/OpenSticker klasörüne kaydedildi.</string>
+    <string name="preview_video_saved">Video %1$s albümüne kaydedildi.</string>
     <string name="preview_video_save_failed">Video kaydedilemedi. Tekrar dene.</string>
     <string name="preview_sticker_added">Çıkartma eklendi: %1$s</string>
     <string name="preview_sticker_added_silent">Çıkartma sessiz olarak eklendi: %1$s. Ses hazırlanamadı.</string>
@@ -239,7 +239,7 @@
     <string name="tour_help_tile_title">Hızlı Ayarlar\'da sadece simgeyi görüyorum</string>
     <string name="tour_help_tile_text">Hızlı Ayarlar\'daki kaleme dokun ve OpenSticker kutucuğunu genişlet: adı da görünür.</string>
     <string name="tour_help_files_title">Dosyalarım nereye gidiyor?</string>
-    <string name="tour_help_files_text">Her şey telefonunda kalır, hiçbir şey internete gitmez. Kaydettiğin videolar galeride, OpenSticker klasöründe.</string>
+    <string name="tour_help_files_text">Her şey telefonunda kalır, hiçbir şey internete gitmez. Kaydettiğin videolar ve fotoğraflar galeride, seçtiğin albümde.</string>
     <string name="tour_help_again">Bu turu istediğin zaman %1$s, «%2$s» bölümünden yeniden izleyebilirsin.</string>
     <string name="update_title">Yeni bir sürüm var</string>
     <string name="update_text">OpenSticker %1$s çıktı. İndir ve bunun üzerine yükle: çıkartmaların ve kayıtların kalır.</string>
@@ -289,7 +289,7 @@
     <string name="preview_mode_free">Serbest bölüm</string>
     <string name="preview_loop_hint">Video her %1$s tekrarlanıyor. Çıkartma tek tur kullanır, böylece çift çıkmaz. Bölümü taşıyabilir ya da mavi tutamaçları çekebilirsin.</string>
     <string name="preview_save_photo">Fotoğrafı kaydet</string>
-    <string name="preview_photo_saved">Fotoğraf Pictures/OpenSticker klasörüne kaydedildi.</string>
+    <string name="preview_photo_saved">Fotoğraf %1$s albümüne kaydedildi.</string>
     <string name="preview_photo_save_failed">Fotoğraf kaydedilmedi. Tekrar dene.</string>
     <string name="chooser_none">Bu çıkartmayı alabilecek paket yok: WhatsApp hareketli ve hareketsiz çıkartmaları ayrı paketlerde tutar. Yeni bir paket oluştur.</string>
     <string name="recording_photo">Fotoğraf</string>
@@ -385,4 +385,15 @@
     <string name="tile_subtitle_cancel">İptal</string>
     <string name="tile_subtitle_stop">Durdur</string>
     <string name="sticker_accessibility_text">Hareketli çıkartma</string>
+    <string name="album_title">Hangi albüme?</string>
+    <string name="album_last_used">Son kullandığın</string>
+    <string name="album_default">Uygulamanın albümü</string>
+    <string name="album_new">Yeni albüm</string>
+    <string name="album_new_text">Ona bir ad ver. Telefonunun galerisinde bulursun.</string>
+    <string name="album_name_hint">Albüm adı</string>
+    <string name="album_create">Oluştur ve kaydet</string>
+    <string name="album_from_phone">Telefondan seç</string>
+    <string name="album_from_phone_text">Galeride zaten olan bir albüm</string>
+    <string name="album_error_name">Bu ad olmuyor. Harf veya rakam içeren başka bir ad dene.</string>
+    <string name="album_error_gone">%1$s albümü artık yok. Tekrar kaydet ve başka birini seç.</string>
 </resources>

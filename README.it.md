@@ -15,7 +15,7 @@ Android chiede di consentire l'installazione dal browser. Il permesso "Mostra so
 1. Concedi il permesso "Mostra sopra altre app" e aggiungi il riquadro **OpenSticker** alla tendina.
 2. Dalla tendina tocca **OpenSticker**, accetta la registrazione e porta la cornice sull'elemento.
 3. Tocca il pallino per registrare e il quadrato per fermare (anche dalla notifica o dalla tendina).
-4. Nell'anteprima: **Salva video** (Movies/OpenSticker) oppure **Crea sticker**, scegliendo un tratto di massimo 10 s.
+4. Nell'anteprima: **Salva video** (nell'album della galleria che scegli) oppure **Crea sticker**, scegliendo un tratto di massimo 10 s.
 5. Da 3 sticker in su il pacchetto si aggiunge a WhatsApp.
 
 Requisiti: Android 10 o superiore.
